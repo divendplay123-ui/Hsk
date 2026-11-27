@@ -19,22 +19,22 @@ class StrokeRecognizerTest {
 
     @Test
     fun catalogEntriesAreWellFormed() {
-        // Official HSK 3.0 word counts from the 4 PDFs + UNI block
+        // Official HSK 3.0 word counts from the 4 PDFs + UNI block (Lessons 1-14)
         assertEquals(300, HanziCatalog.wordCountForLevel(HskLevel.HSK1))
         assertEquals(200, HanziCatalog.wordCountForLevel(HskLevel.HSK2))
         assertEquals(500, HanziCatalog.wordCountForLevel(HskLevel.HSK3))
         assertEquals(1000, HanziCatalog.wordCountForLevel(HskLevel.HSK4))
-        assertEquals(49, HanziCatalog.wordCountForLevel(HskLevel.UNI))
-        assertEquals(2049, HanziCatalog.allWords.size)
+        assertEquals(65, HanziCatalog.wordCountForLevel(HskLevel.UNI))
+        assertEquals(2065, HanziCatalog.allWords.size)
 
-        // Unique character counts after moving all 165 UNI curriculum characters to UNI (level 5)
-        assertEquals(110, HanziCatalog.countForLevel(HskLevel.HSK1))
-        assertEquals(117, HanziCatalog.countForLevel(HskLevel.HSK2))
-        assertEquals(272, HanziCatalog.countForLevel(HskLevel.HSK3))
-        assertEquals(437, HanziCatalog.countForLevel(HskLevel.HSK4))
-        assertEquals(165, HanziCatalog.countForLevel(HskLevel.UNI))
-        assertEquals(1101, HanziCatalog.allEntries.size)
-        assertEquals(1101, HanziCatalog.allEntries.map { it.character }.toSet().size)
+        // Unique character counts after moving all 190 UNI curriculum characters (Lessons 1-14) to UNI (level 5)
+        assertEquals(96, HanziCatalog.countForLevel(HskLevel.HSK1))
+        assertEquals(115, HanziCatalog.countForLevel(HskLevel.HSK2))
+        assertEquals(269, HanziCatalog.countForLevel(HskLevel.HSK3))
+        assertEquals(435, HanziCatalog.countForLevel(HskLevel.HSK4))
+        assertEquals(190, HanziCatalog.countForLevel(HskLevel.UNI))
+        assertEquals(1105, HanziCatalog.allEntries.size)
+        assertEquals(1105, HanziCatalog.allEntries.map { it.character }.toSet().size)
 
         HanziCatalog.allEntries.forEach { entry ->
             assertTrue("Empty character", entry.character.isNotBlank())
@@ -53,17 +53,17 @@ class StrokeRecognizerTest {
         assertEquals(150, HanziCatalog.wordCountForLevel(HskLevel.HSK2, HskStandard.HSK_2_0))
         assertEquals(300, HanziCatalog.wordCountForLevel(HskLevel.HSK3, HskStandard.HSK_2_0))
         assertEquals(600, HanziCatalog.wordCountForLevel(HskLevel.HSK4, HskStandard.HSK_2_0))
-        assertEquals(56, HanziCatalog.wordCountForLevel(HskLevel.UNI, HskStandard.HSK_2_0))
-        assertEquals(1256, HanziCatalog.allWordsFor(HskStandard.HSK_2_0).size)
+        assertEquals(77, HanziCatalog.wordCountForLevel(HskLevel.UNI, HskStandard.HSK_2_0))
+        assertEquals(1277, HanziCatalog.allWordsFor(HskStandard.HSK_2_0).size)
 
-        assertEquals(46, HanziCatalog.countForLevel(HskLevel.HSK1, HskStandard.HSK_2_0))
-        assertEquals(161, HanziCatalog.countForLevel(HskLevel.HSK2, HskStandard.HSK_2_0))
-        assertEquals(255, HanziCatalog.countForLevel(HskLevel.HSK3, HskStandard.HSK_2_0))
+        assertEquals(35, HanziCatalog.countForLevel(HskLevel.HSK1, HskStandard.HSK_2_0))
+        assertEquals(157, HanziCatalog.countForLevel(HskLevel.HSK2, HskStandard.HSK_2_0))
+        assertEquals(251, HanziCatalog.countForLevel(HskLevel.HSK3, HskStandard.HSK_2_0))
         assertEquals(441, HanziCatalog.countForLevel(HskLevel.HSK4, HskStandard.HSK_2_0))
-        assertEquals(165, HanziCatalog.countForLevel(HskLevel.UNI, HskStandard.HSK_2_0))
-        assertEquals(1068, HanziCatalog.allEntriesFor(HskStandard.HSK_2_0).size)
+        assertEquals(190, HanziCatalog.countForLevel(HskLevel.UNI, HskStandard.HSK_2_0))
+        assertEquals(1074, HanziCatalog.allEntriesFor(HskStandard.HSK_2_0).size)
         assertEquals(
-            1068,
+            1074,
             HanziCatalog.allEntriesFor(HskStandard.HSK_2_0).map { it.character }.toSet().size
         )
 
@@ -87,13 +87,23 @@ class StrokeRecognizerTest {
             val uniWords = HanziCatalog.wordsForLevels(setOf(HskLevel.UNI), std)
             assertTrue("Missing 俄语 in $std UNI", uniWords.any { it.hanzi == "俄语" })
             assertTrue("Missing 德语 in $std UNI", uniWords.any { it.hanzi == "德语" })
+            assertTrue("Missing 宿舍 in $std UNI", uniWords.any { it.hanzi == "宿舍" })
+            assertTrue("Missing 每天 in $std UNI", uniWords.any { it.hanzi == "每天" })
+            assertTrue("Missing 什么时候 in $std UNI", uniWords.any { it.hanzi == "什么时候" })
+            assertTrue("Missing 俄罗斯 in $std UNI", uniWords.any { it.hanzi == "俄罗斯" })
             assertFalse("Unexpected radical in $std UNI", uniWords.any { it.pos == "rad." })
             val uniChars = HanziCatalog.entriesForLevels(setOf(HskLevel.UNI), std).map { it.character }.toSet()
             assertTrue("Missing 王 in $std UNI", "王" in uniChars)
             assertTrue("Missing 俄 in $std UNI", "俄" in uniChars)
-            assertTrue("Missing 词 in $std UNI", "词" in uniChars)
-            assertTrue("Missing 典 in $std UNI", "典" in uniChars)
-            assertTrue("Missing 我 in $std UNI", "我" in uniChars)
+            assertTrue("Missing 宿 in $std UNI", "宿" in uniChars)
+            assertTrue("Missing 舍 in $std UNI", "舍" in uniChars)
+            assertTrue("Missing 罗 in $std UNI", "罗" in uniChars)
+            assertTrue("Missing 斯 in $std UNI", "斯" in uniChars)
+            assertTrue("Missing 食 in $std UNI", "食" in uniChars)
+            assertTrue("Missing 堂 in $std UNI", "堂" in uniChars)
+            assertTrue("Missing 点 in $std UNI", "点" in uniChars)
+            assertTrue("Missing 刻 in $std UNI", "刻" in uniChars)
+            assertTrue("Missing 半 in $std UNI", "半" in uniChars)
             assertFalse("Unexpected key 氵 in $std UNI", "氵" in uniChars)
             // Ensure UNI characters were moved out of HSK 1-4 (no duplicates)
             val hsk14Chars = HanziCatalog.entriesForLevels(
@@ -101,6 +111,13 @@ class StrokeRecognizerTest {
                 std
             ).map { it.character }.toSet()
             assertTrue("No UNI char should remain in HSK 1-4 for $std", (uniChars intersect hsk14Chars).isEmpty())
+        }
+        assertTrue(
+            "Missing 食堂 in HSK 2.0 UNI",
+            HanziCatalog.wordsForLevels(setOf(HskLevel.UNI), HskStandard.HSK_2_0).any { it.hanzi == "食堂" }
+        )
+        listOf("宿", "舍", "罗", "斯", "食", "堂").forEach { ch ->
+            assertTrue("Missing MakeMeAHanzi stroke paths for $ch", MakeMeAHanziRepository.hasGlyph(ch))
         }
 
         // Verify continuous pinyin queries match spaced HSK 2.0 pinyin (e.g. 'cidi' -> 'cí diǎn')

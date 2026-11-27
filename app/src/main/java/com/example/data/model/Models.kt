@@ -12,13 +12,13 @@ enum class HskStandard(
         key = "HSK30",
         label = "HSK 3.0 (новый)",
         shortLabel = "HSK 3.0",
-        descriptionRu = "2 000 слов · 936 иерогл. (1–4) + 165 ВУЗ"
+        descriptionRu = "2 000 слов · 915 иерогл. (1–4) + 190 ВУЗ"
     ),
     HSK_2_0(
         key = "HSK20",
         label = "HSK 2.0 (старый)",
         shortLabel = "HSK 2.0",
-        descriptionRu = "1 200 слов · 903 иерогл. (1–4) + 165 ВУЗ"
+        descriptionRu = "1 200 слов · 884 иерогл. (1–4) + 190 ВУЗ"
     );
 
     companion object {
@@ -36,7 +36,7 @@ enum class HskLevel(
     HSK2(2, "HSK 2", "Элементарный уровень"),
     HSK3(3, "HSK 3", "Пороговый уровень"),
     HSK4(4, "HSK 4", "Средний уровень"),
-    UNI(5, "ВУЗ", "Программа вуза (уроки 1–13)");
+    UNI(5, "ВУЗ", "Программа вуза (уроки 1–14)");
 
     companion object {
         fun fromNumber(number: Int): HskLevel = entries.firstOrNull { it.number == number } ?: HSK1

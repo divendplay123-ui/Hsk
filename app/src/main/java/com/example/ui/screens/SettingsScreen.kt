@@ -315,7 +315,7 @@ fun SettingsScreen(
                     HskToggleRow(
                         level = HskLevel.UNI,
                         title = "Программа вуза (ВУЗ)",
-                        subtitle = "Все иероглифы программы университета (уроки 1–13, без дублей в HSK 1–4) и доп. слова ($c5 иерогл. · +$w5 слов)",
+                        subtitle = "Все иероглифы программы университета (уроки 1–14, без дублей в HSK 1–4) и доп. слова ($c5 иерогл. · +$w5 слов)",
                         checked = settings.includeUni,
                         onCheckedChange = onToggleUni,
                         switchTestTag = "uni_switch"

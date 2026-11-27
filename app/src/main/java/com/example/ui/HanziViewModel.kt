@@ -3,6 +3,7 @@ package com.example.ui
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.BuildConfig
 import com.example.data.model.AppSettings
 import com.example.data.model.HanziEntry
 import com.example.data.model.HskLevel
@@ -12,6 +13,8 @@ import com.example.data.model.RecognizedCandidate
 import com.example.data.model.StrokeType
 import com.example.data.repository.HanziCatalog
 import com.example.data.repository.SettingsRepository
+import com.example.domain.AppUpdateChecker
+import com.example.domain.AppUpdateUiState
 import com.example.domain.DrawnStroke
 import com.example.domain.MakeMeAHanziRepository
 import com.example.domain.RecallChallenge
@@ -20,6 +23,7 @@ import com.example.domain.SrsRating
 import com.example.domain.StrokePoint
 import com.example.domain.StrokeRecognizer
 import com.example.domain.StudyTechniquesEngine
+import com.example.domain.UpdateCheckResult
 import com.example.ui.components.AndroidGlyphRasterizer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -135,6 +139,11 @@ class HanziViewModel(application: Application) : AndroidViewModel(application) {
     )
     val writePracticeState: StateFlow<WritePracticeState> = _writePracticeState.asStateFlow()
 
+    private val _updateState = MutableStateFlow(
+        AppUpdateUiState(currentVersionName = BuildConfig.VERSION_NAME)
+    )
+    val updateState: StateFlow<AppUpdateUiState> = _updateState.asStateFlow()
+
     init {
         viewModelScope.launch(Dispatchers.Default) {
             MakeMeAHanziRepository.preload()
@@ -143,6 +152,7 @@ class HanziViewModel(application: Application) : AndroidViewModel(application) {
                 if (idx % 24 == 0) yield()
             }
         }
+        checkForUpdates(silent = true)
         viewModelScope.launch {
             var lastStandard: HskStandard? = null
             var lastLevels: Set<HskLevel>? = null
@@ -911,6 +921,41 @@ class HanziViewModel(application: Application) : AndroidViewModel(application) {
     ): ActiveRecallUiState {
         val challenges = StudyTechniquesEngine.buildRecallRound(pool, srsRecords)
         return ActiveRecallUiState(challenges = challenges)
+    }
+
+    fun checkForUpdates(silent: Boolean = false) {
+        if (_updateState.value.isChecking) return
+        viewModelScope.launch {
+            _updateState.value = _updateState.value.copy(
+                isChecking = true,
+                statusMessage = if (silent) _updateState.value.statusMessage else "Проверяем обновления на GitHub…"
+            )
+            val result = AppUpdateChecker.checkForUpdate(
+                currentVersionCode = BuildConfig.VERSION_CODE,
+                currentVersionName = BuildConfig.VERSION_NAME
+            )
+            _updateState.value = when (result) {
+                is UpdateCheckResult.UpdateAvailable -> _updateState.value.copy(
+                    isChecking = false,
+                    availableUpdate = result.info,
+                    isBannerDismissed = false,
+                    statusMessage = "Доступна версия v${result.info.versionName}"
+                )
+                UpdateCheckResult.UpToDate -> _updateState.value.copy(
+                    isChecking = false,
+                    availableUpdate = null,
+                    statusMessage = if (silent) null else "Установлена последняя версия"
+                )
+                UpdateCheckResult.Failed -> _updateState.value.copy(
+                    isChecking = false,
+                    statusMessage = if (silent) _updateState.value.statusMessage else "Не удалось проверить — проверьте интернет"
+                )
+            }
+        }
+    }
+
+    fun dismissUpdateBanner() {
+        _updateState.value = _updateState.value.copy(isBannerDismissed = true)
     }
 
     private fun buildMatchState(

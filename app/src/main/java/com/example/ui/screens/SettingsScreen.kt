@@ -22,11 +22,15 @@ import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.GridOn
 import androidx.compose.material.icons.outlined.Layers
+import androidx.compose.material.icons.outlined.SystemUpdate
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -37,15 +41,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.BuildConfig
 import com.example.data.model.AppSettings
 import com.example.data.model.HskLevel
 import com.example.data.model.HskStandard
 import com.example.data.repository.HanziCatalog
+import com.example.domain.AppUpdateUiState
 import com.example.ui.components.HskLevelBadge
 
 @Composable
 fun SettingsScreen(
     settings: AppSettings,
+    updateState: AppUpdateUiState = AppUpdateUiState(currentVersionName = BuildConfig.VERSION_NAME),
     onSelectHskStandard: (HskStandard) -> Unit,
     onToggleHsk2: (Boolean) -> Unit,
     onToggleHsk3: (Boolean) -> Unit,
@@ -53,6 +60,8 @@ fun SettingsScreen(
     onToggleUni: (Boolean) -> Unit,
     onToggleGridGuide: (Boolean) -> Unit,
     onToggleStrictStrokeCount: (Boolean) -> Unit,
+    onCheckUpdates: () -> Unit = {},
+    onOpenUpdateUrl: (String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val standard = settings.hskStandard
@@ -399,6 +408,86 @@ fun SettingsScreen(
                             onCheckedChange = onToggleStrictStrokeCount,
                             modifier = Modifier.testTag("strict_stroke_switch")
                         )
+                    }
+                }
+            }
+
+            // App Updates Section
+            Text(
+                text = "Обновления (GitHub)",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
+
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.SystemUpdate,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Версия приложения: v${updateState.currentVersionName}",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                text = updateState.statusMessage
+                                    ?: "Автоматическая проверка при запуске приложения",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        if (updateState.isChecking) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(20.dp),
+                                strokeWidth = 2.dp
+                            )
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = onCheckUpdates,
+                            enabled = !updateState.isChecking,
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp)
+                                .testTag("check_updates_button")
+                        ) {
+                            Text("Проверить сейчас")
+                        }
+                        val available = updateState.availableUpdate
+                        if (available != null) {
+                            Button(
+                                onClick = { onOpenUpdateUrl(available.downloadUrl) },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .heightIn(min = 48.dp)
+                                    .testTag("settings_download_update_button")
+                            ) {
+                                Text("Скачать v${available.versionName}")
+                            }
+                        }
                     }
                 }
             }

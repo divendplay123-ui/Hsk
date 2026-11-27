@@ -1,9 +1,13 @@
 package com.example.ui
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material.icons.Icons
@@ -27,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -36,7 +41,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.domain.AppUpdateChecker
 import com.example.ui.components.CharacterDetailSheet
+import com.example.ui.components.UpdateAvailableBanner
 import com.example.ui.screens.DictionaryScreen
 import com.example.ui.screens.DrawRecognitionScreen
 import com.example.ui.screens.SettingsScreen
@@ -85,6 +92,22 @@ fun MainScreen(
     val matchState by viewModel.matchState.collectAsStateWithLifecycle()
     val quizState by viewModel.quizState.collectAsStateWithLifecycle()
     val writePracticeState by viewModel.writePracticeState.collectAsStateWithLifecycle()
+    val updateState by viewModel.updateState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+
+    fun openUpdateUrl(url: String) {
+        val safeUrl = if (AppUpdateChecker.isTrustedGitHubUrl(url)) {
+            url
+        } else {
+            AppUpdateChecker.DEFAULT_DOWNLOAD_URL
+        }
+        runCatching {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(safeUrl)).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(intent)
+        }
+    }
 
     fun navigateTo(route: String) {
         navController.navigate(route) {
@@ -153,11 +176,20 @@ fun MainScreen(
                     }
                 }
 
-                NavHost(
-                    navController = navController,
-                    startDestination = AppDestination.DRAW.route,
-                    modifier = Modifier.fillMaxSize()
-                ) {
+                Column(modifier = Modifier.weight(1f).fillMaxSize()) {
+                    UpdateAvailableBanner(
+                        visible = updateState.showBanner,
+                        updateInfo = updateState.availableUpdate,
+                        onUpdateClick = ::openUpdateUrl,
+                        onDismiss = viewModel::dismissUpdateBanner,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    NavHost(
+                        navController = navController,
+                        startDestination = AppDestination.DRAW.route,
+                        modifier = Modifier.weight(1f).fillMaxWidth()
+                    ) {
                     composable(AppDestination.DRAW.route) {
                         DrawRecognitionScreen(
                             settings = settings,
@@ -244,15 +276,19 @@ fun MainScreen(
                     composable(AppDestination.SETTINGS.route) {
                         SettingsScreen(
                             settings = settings,
+                            updateState = updateState,
                             onSelectHskStandard = viewModel::setHskStandard,
                             onToggleHsk2 = viewModel::setIncludeHsk2,
                             onToggleHsk3 = viewModel::setIncludeHsk3,
                             onToggleHsk4 = viewModel::setIncludeHsk4,
                             onToggleUni = viewModel::setIncludeUni,
                             onToggleGridGuide = viewModel::setShowGridGuide,
-                            onToggleStrictStrokeCount = viewModel::setStrictStrokeCount
+                            onToggleStrictStrokeCount = viewModel::setStrictStrokeCount,
+                            onCheckUpdates = { viewModel.checkForUpdates(silent = false) },
+                            onOpenUpdateUrl = ::openUpdateUrl
                         )
                     }
+                }
                 }
             }
         }

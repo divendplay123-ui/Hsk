@@ -11,6 +11,7 @@ import kotlin.math.atan2
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.pow
 
 data class StrokePoint(val x: Float, val y: Float)
 
@@ -156,7 +157,7 @@ object StrokeRecognizer {
             null
         }
 
-        val scored = pool.mapNotNull { entry ->
+        val rawScored = pool.mapNotNull { entry ->
             val targetTypes = entry.strokeTypes
             val targetLen = targetTypes.size
 
@@ -203,7 +204,7 @@ object StrokeRecognizer {
                 }
             }
 
-            val combinedScore = if (userVisualFeatures != null && templateFeaturesProvider != null) {
+            val rawRankScore = if (userVisualFeatures != null && templateFeaturesProvider != null) {
                 val templateFeatures = templateFeaturesProvider(entry.character)
                 val visualScore = VisualShapeMatcher.computeVisualSimilarity(
                     userVisualFeatures,
@@ -215,22 +216,100 @@ object StrokeRecognizer {
                 strokeSeqScore.coerceIn(0.01f, 0.99f)
             }
 
-            val threshold = if (userVisualFeatures != null) 0.34f else 0.22f
-            if (combinedScore < threshold) return@mapNotNull null
-
-            RecognizedCandidate(
+            RawCandidateScore(
                 entry = entry,
-                confidence = combinedScore
+                rawScore = rawRankScore,
+                fullSimilarity = fullSimilarity,
+                prefixSimilarity = prefixSimilarity,
+                targetLen = targetLen
             )
         }
 
-        return scored
+        if (rawScored.isEmpty()) return emptyList()
+
+        // Empirical background noise floor for this drawing (positive cosine on blurred grids has
+        // a high baseline ~0.45-0.75 even for unrelated characters). Subtracting the pool median
+        // keeps ranking 100% identical while making displayed similarity percentages truthful.
+        val visualNoiseBaseline = if (userVisualFeatures != null) {
+            if (rawScored.size >= 16) {
+                val sortedRaws = rawScored.map { it.rawScore }.sorted()
+                sortedRaws[sortedRaws.size / 2].coerceIn(0.38f, 0.76f)
+            } else {
+                0.48f
+            }
+        } else {
+            0f
+        }
+
+        val threshold = if (userVisualFeatures != null) 0.34f else 0.22f
+        val calibrated = rawScored
+            .filter { it.rawScore >= threshold }
+            .map { item ->
+                val calibratedConfidence = if (userVisualFeatures != null) {
+                    calibrateVisualConfidence(item.rawScore, visualNoiseBaseline)
+                } else {
+                    calibrateManualConfidence(
+                        inputLen = inputLen,
+                        targetLen = item.targetLen,
+                        fullSimilarity = item.fullSimilarity,
+                        prefixSimilarity = item.prefixSimilarity
+                    )
+                }
+                item to RecognizedCandidate(
+                    entry = item.entry,
+                    confidence = calibratedConfidence
+                )
+            }
             .sortedWith(
-                compareByDescending<RecognizedCandidate> { it.confidence }
-                    .thenBy { abs(it.entry.strokeCount - inputLen) }
-                    .thenBy { it.entry.hskLevel.number }
+                compareByDescending<Pair<RawCandidateScore, RecognizedCandidate>> { it.first.rawScore }
+                    .thenBy { abs(it.second.entry.strokeCount - inputLen) }
+                    .thenBy { it.second.entry.hskLevel.number }
             )
+
+        val filtered = if (userVisualFeatures != null) {
+            val strong = calibrated.filter { it.second.confidence >= 0.12f }
+            strong.ifEmpty { calibrated.take(3) }
+        } else {
+            calibrated
+        }
+
+        return filtered
             .take(limit)
+            .map { it.second }
+    }
+
+    private data class RawCandidateScore(
+        val entry: com.example.data.model.HanziEntry,
+        val rawScore: Float,
+        val fullSimilarity: Float,
+        val prefixSimilarity: Float,
+        val targetLen: Int
+    )
+
+    internal fun calibrateVisualConfidence(rawScore: Float, baseline: Float): Float {
+        val ceiling = max(baseline + 0.16f, 0.90f)
+        val excess = ((rawScore - baseline) / (ceiling - baseline)).coerceIn(0f, 1.05f)
+        return (excess.pow(1.15f) * 0.96f).coerceIn(0.05f, 0.98f)
+    }
+
+    internal fun calibrateManualConfidence(
+        inputLen: Int,
+        targetLen: Int,
+        fullSimilarity: Float,
+        prefixSimilarity: Float
+    ): Float {
+        return when {
+            inputLen == targetLen -> (fullSimilarity * 0.98f).coerceIn(0.05f, 0.98f)
+            inputLen < targetLen -> {
+                val completion = inputLen.toFloat() / max(1, targetLen).toFloat()
+                val matchQuality = max(fullSimilarity, prefixSimilarity)
+                (matchQuality * (0.25f + 0.73f * completion)).coerceIn(0.05f, 0.92f)
+            }
+            else -> {
+                val excessPenalty = targetLen.toFloat() / max(1, inputLen).toFloat()
+                (fullSimilarity * excessPenalty * 0.90f).coerceIn(0.05f, 0.85f)
+            }
+        }
     }
 
     private fun softEditDistance(

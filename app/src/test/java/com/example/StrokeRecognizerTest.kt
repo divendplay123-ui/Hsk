@@ -307,6 +307,33 @@ class StrokeRecognizerTest {
         }
     }
 
+    @Test
+    fun calibratedConfidenceSeparatesExactMatchFromNoise() {
+        // Visual calibration: strong match near ceiling gets ~85-98%, noise near baseline stays <= 20%
+        val strongMatch = StrokeRecognizer.calibrateVisualConfidence(rawScore = 0.89f, baseline = 0.62f)
+        val moderateMatch = StrokeRecognizer.calibrateVisualConfidence(rawScore = 0.77f, baseline = 0.62f)
+        val noiseMatch = StrokeRecognizer.calibrateVisualConfidence(rawScore = 0.64f, baseline = 0.62f)
+
+        assertTrue("Strong match should be >= 0.85, was $strongMatch", strongMatch >= 0.85f)
+        assertTrue("Moderate match should be in 0.40..0.65, was $moderateMatch", moderateMatch in 0.40f..0.65f)
+        assertTrue("Noise match near baseline should be <= 0.15, was $noiseMatch", noiseMatch <= 0.15f)
+        assertTrue(strongMatch > moderateMatch && moderateMatch > noiseMatch)
+
+        // Manual stroke calibration: exact 1/1 ('一') >> 1/2 ('二') > 1/3 ('三')
+        val manualResults = StrokeRecognizer.matchCandidates(
+            drawnStrokes = listOf(StrokeRecognizer.fromManualStroke(StrokeType.HORIZONTAL)),
+            enabledLevels = setOf(HskLevel.HSK1, HskLevel.UNI),
+            strictStrokeCount = false,
+            limit = 30
+        )
+        val yi = manualResults.first { it.entry.character == "一" }
+        val er = manualResults.first { it.entry.character == "二" }
+        val san = manualResults.first { it.entry.character == "三" }
+        assertTrue("Exact '一' should be >= 0.95, was ${yi.confidence}", yi.confidence >= 0.95f)
+        assertTrue("Partial 1/2 '二' should be in 0.50..0.72, was ${er.confidence}", er.confidence in 0.50f..0.72f)
+        assertTrue("Partial 1/3 '三' should be < '二'", san.confidence < er.confidence)
+    }
+
     private fun buildTemplate(strokeLines: List<List<StrokePoint>>): VisualShapeMatcher.ShapeFeatures {
         val strokes = strokeLines.map { DrawnStroke(it, StrokeType.HORIZONTAL, emptyMap()) }
         val grid = VisualShapeMatcher.rasterizeStrokesTo32(strokes)!!

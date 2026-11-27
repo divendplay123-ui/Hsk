@@ -384,11 +384,17 @@ private fun CandidateTile(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 HskLevelBadge(level = entry.hskLevel)
+                val confidencePct = (candidate.confidence * 100).roundToInt()
+                val confidenceColor = when {
+                    confidencePct >= 75 -> MaterialTheme.colorScheme.primary
+                    confidencePct >= 45 -> MaterialTheme.colorScheme.onSurface
+                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                }
                 Text(
-                    text = "${(candidate.confidence * 100).roundToInt()}%",
+                    text = "$confidencePct%",
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = confidenceColor
                 )
             }
 

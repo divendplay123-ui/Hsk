@@ -1,6 +1,6 @@
 {
-  "versionCode": 2,
-  "versionName": "1.1",
+  "versionCode": 3,
+  "versionName": "1.2",
   "downloadUrl": "https://raw.githubusercontent.com/divendplay123-ui/Hsk/main/apk/Hanzi-HSK.apk",
-  "changelog": "Урок 14 в разделе ВУЗ и фоновая проверка обновлений"
+  "changelog": "Точные проценты сходства и автоматическая проверка обновлений"
 }

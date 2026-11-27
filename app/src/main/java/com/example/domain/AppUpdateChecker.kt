@@ -3,10 +3,17 @@ package com.example.domain
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
+import java.io.FileInputStream
 import java.net.HttpURLConnection
 import java.net.URI
 import java.net.URL
+import java.security.MessageDigest
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.TimeZone
 
 data class AppUpdateInfo(
     val versionCode: Int,
@@ -36,14 +43,19 @@ object AppUpdateChecker {
 
     private const val VERSION_MANIFEST_URL =
         "https://raw.githubusercontent.com/divendplay123-ui/Hsk/main/version.json"
+    private const val GITHUB_APK_CONTENTS_API =
+        "https://api.github.com/repos/divendplay123-ui/Hsk/contents/apk"
+    private const val GITHUB_APK_COMMITS_API =
+        "https://api.github.com/repos/divendplay123-ui/Hsk/commits?path=apk/Hanzi-HSK.apk&per_page=1"
     private const val GITHUB_LATEST_RELEASE_API =
         "https://api.github.com/repos/divendplay123-ui/Hsk/releases/latest"
     const val DEFAULT_DOWNLOAD_URL =
         "https://raw.githubusercontent.com/divendplay123-ui/Hsk/main/apk/Hanzi-HSK.apk"
 
-    private const val CONNECT_TIMEOUT_MS = 3_000
-    private const val READ_TIMEOUT_MS = 3_500
-    private const val TOTAL_CHECK_TIMEOUT_MS = 4_500L
+    // Generous timeouts so slow mobile networks / VPNs reliably reach GitHub in background
+    private const val CONNECT_TIMEOUT_MS = 10_000
+    private const val READ_TIMEOUT_MS = 12_000
+    private const val TOTAL_CHECK_TIMEOUT_MS = 22_000L
 
     private val ALLOWED_GITHUB_HOSTS = setOf(
         "github.com",
@@ -51,34 +63,176 @@ object AppUpdateChecker {
         "objects.githubusercontent.com"
     )
 
+    internal data class RemoteApkBlob(
+        val sha: String,
+        val sizeBytes: Long,
+        val downloadUrl: String
+    )
+
+    internal data class RemoteCommitInfo(
+        val shortSha: String,
+        val commitTimeMs: Long,
+        val message: String
+    )
+
     suspend fun checkForUpdate(
         currentVersionCode: Int,
-        currentVersionName: String
+        currentVersionName: String,
+        installedApkPath: String? = null,
+        buildTimestampMs: Long = 0L
     ): UpdateCheckResult = withContext(Dispatchers.IO) {
         withTimeoutOrNull(TOTAL_CHECK_TIMEOUT_MS) {
-            val manifestResponse = fetchUrlText(VERSION_MANIFEST_URL)
-            val remoteInfo = when {
-                manifestResponse.body != null -> parseVersionJson(manifestResponse.body)
-                manifestResponse.httpCode == HttpURLConnection.HTTP_NOT_FOUND -> {
-                    val releaseResponse = fetchUrlText(GITHUB_LATEST_RELEASE_API)
-                    releaseResponse.body?.let { parseGithubReleaseJson(it) }
-                }
-                else -> null
-            } ?: return@withTimeoutOrNull UpdateCheckResult.Failed
+            val cacheBust = System.currentTimeMillis()
+            var anySuccess = false
 
-            if (isNewerVersion(
-                    remoteVersionCode = remoteInfo.versionCode,
-                    remoteVersionName = remoteInfo.versionName,
-                    currentVersionCode = currentVersionCode,
-                    currentVersionName = currentVersionName
-                )
-            ) {
-                UpdateCheckResult.UpdateAvailable(remoteInfo)
-            } else {
-                UpdateCheckResult.UpToDate
+            // 1. Primary fast check: version.json (no GitHub API rate limit, cache-busted)
+            val manifestResponse = fetchUrlText("$VERSION_MANIFEST_URL?t=$cacheBust")
+            val manifestInfo = manifestResponse.body?.let { parseVersionJson(it) }
+            if (manifestInfo != null) {
+                anySuccess = true
+                if (isNewerVersion(
+                        remoteVersionCode = manifestInfo.versionCode,
+                        remoteVersionName = manifestInfo.versionName,
+                        currentVersionCode = currentVersionCode,
+                        currentVersionName = currentVersionName
+                    )
+                ) {
+                    return@withTimeoutOrNull UpdateCheckResult.UpdateAvailable(manifestInfo)
+                }
             }
+
+            // 2. Automatic APK blob SHA check: detects any newly pushed apk/Hanzi-HSK.apk
+            //    even if version.json / versionCode was not manually incremented.
+            val localApkSha = installedApkPath
+                ?.takeIf { it.isNotBlank() }
+                ?.let { computeGitBlobSha1(File(it)) }
+
+            val contentsResponse = fetchUrlText(GITHUB_APK_CONTENTS_API)
+            val remoteBlob = contentsResponse.body?.let { parseApkContentsJson(it) }
+            if (remoteBlob != null) {
+                anySuccess = true
+                if (localApkSha != null && remoteBlob.sha.equals(localApkSha, ignoreCase = true)) {
+                    // Installed APK is byte-for-byte identical to the APK currently on GitHub
+                    return@withTimeoutOrNull UpdateCheckResult.UpToDate
+                }
+                if (localApkSha != null && !remoteBlob.sha.equals(localApkSha, ignoreCase = true)) {
+                    val commitResp = fetchUrlText(GITHUB_APK_COMMITS_API)
+                    val latestCommit = commitResp.body?.let { parseLatestCommitJson(it) }
+                    val isNewerByCommitTime = latestCommit != null &&
+                        (buildTimestampMs <= 0L || latestCommit.commitTimeMs > buildTimestampMs)
+                    if (isNewerByCommitTime && latestCommit != null) {
+                        val label = manifestInfo?.versionName
+                            ?.takeIf { it.isNotBlank() && it != currentVersionName }
+                            ?: "${currentVersionName} (${latestCommit.shortSha})"
+                        return@withTimeoutOrNull UpdateCheckResult.UpdateAvailable(
+                            AppUpdateInfo(
+                                versionCode = maxOf(currentVersionCode + 1, manifestInfo?.versionCode ?: 0),
+                                versionName = label,
+                                downloadUrl = remoteBlob.downloadUrl,
+                                changelog = latestCommit.message.ifBlank {
+                                    manifestInfo?.changelog.orEmpty()
+                                }
+                            )
+                        )
+                    }
+                }
+            }
+
+            // 3. Fallback: GitHub Releases API (if the user publishes a Release tag)
+            val releaseResponse = fetchUrlText(GITHUB_LATEST_RELEASE_API)
+            val releaseInfo = releaseResponse.body?.let { parseGithubReleaseJson(it) }
+            if (releaseInfo != null) {
+                anySuccess = true
+                if (isNewerVersion(
+                        remoteVersionCode = releaseInfo.versionCode,
+                        remoteVersionName = releaseInfo.versionName,
+                        currentVersionCode = currentVersionCode,
+                        currentVersionName = currentVersionName
+                    )
+                ) {
+                    return@withTimeoutOrNull UpdateCheckResult.UpdateAvailable(releaseInfo)
+                }
+            }
+
+            if (anySuccess) UpdateCheckResult.UpToDate else UpdateCheckResult.Failed
         } ?: UpdateCheckResult.Failed
     }
+
+    internal fun computeGitBlobSha1(file: File): String? = runCatching {
+        if (!file.exists() || !file.isFile || !file.canRead()) return null
+        val size = file.length()
+        if (size <= 0L) return null
+        val digest = MessageDigest.getInstance("SHA-1")
+        digest.update("blob $size\u0000".toByteArray(Charsets.UTF_8))
+        val buffer = ByteArray(16 * 1024)
+        FileInputStream(file).use { input ->
+            while (true) {
+                val read = input.read(buffer)
+                if (read <= 0) break
+                digest.update(buffer, 0, read)
+            }
+        }
+        digest.digest().joinToString("") { "%02x".format(it) }
+    }.getOrNull()
+
+    internal fun computeGitBlobSha1(bytes: ByteArray): String {
+        val digest = MessageDigest.getInstance("SHA-1")
+        digest.update("blob ${bytes.size}\u0000".toByteArray(Charsets.UTF_8))
+        digest.update(bytes)
+        return digest.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    internal fun parseApkContentsJson(jsonText: String): RemoteApkBlob? = runCatching {
+        val array = JSONArray(jsonText)
+        for (i in 0 until array.length()) {
+            val item = array.optJSONObject(i) ?: continue
+            val name = item.optString("name", "")
+            if (name.endsWith(".apk", ignoreCase = true)) {
+                val sha = item.optString("sha", "").trim()
+                val size = item.optLong("size", 0L)
+                val rawUrl = item.optString("download_url", "").trim()
+                val safeUrl = if (isTrustedGitHubUrl(rawUrl)) rawUrl else DEFAULT_DOWNLOAD_URL
+                if (sha.isNotEmpty()) {
+                    return@runCatching RemoteApkBlob(
+                        sha = sha,
+                        sizeBytes = size,
+                        downloadUrl = safeUrl
+                    )
+                }
+            }
+        }
+        null
+    }.getOrNull()
+
+    internal fun parseLatestCommitJson(jsonText: String): RemoteCommitInfo? = runCatching {
+        val array = JSONArray(jsonText)
+        if (array.length() == 0) return null
+        val first = array.optJSONObject(0) ?: return null
+        val sha = first.optString("sha", "").trim()
+        val commitObj = first.optJSONObject("commit") ?: return null
+        val committer = commitObj.optJSONObject("committer") ?: commitObj.optJSONObject("author")
+        val dateStr = committer?.optString("date", "")?.trim().orEmpty()
+        val timeMs = parseIsoUtcMillis(dateStr) ?: return null
+        val messageLine = commitObj.optString("message", "")
+            .lineSequence()
+            .map { it.trim() }
+            .firstOrNull { it.isNotEmpty() }
+            .orEmpty()
+            .take(100)
+        RemoteCommitInfo(
+            shortSha = sha.take(7).ifEmpty { "new" },
+            commitTimeMs = timeMs,
+            message = messageLine
+        )
+    }.getOrNull()
+
+    internal fun parseIsoUtcMillis(iso: String): Long? = runCatching {
+        if (iso.isBlank()) return null
+        val fmt = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply {
+            timeZone = TimeZone.getTimeZone("UTC")
+        }
+        fmt.parse(iso)?.time
+    }.getOrNull()
 
     internal fun parseVersionJson(jsonText: String): AppUpdateInfo? = runCatching {
         val obj = JSONObject(jsonText)
@@ -187,7 +341,8 @@ object AppUpdateChecker {
                 readTimeout = READ_TIMEOUT_MS
                 instanceFollowRedirects = true
                 useCaches = false
-                setRequestProperty("Accept", "application/json")
+                setRequestProperty("Accept", "application/vnd.github+json, application/json")
+                setRequestProperty("Cache-Control", "no-cache")
                 setRequestProperty("User-Agent", "HanziHSK-Android")
             }
             val code = connection.responseCode

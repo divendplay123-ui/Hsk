@@ -81,6 +81,48 @@ class AppUpdateCheckerTest {
     }
 
     @Test
+    fun parseApkContentsAndCommitDetectsNewerGitHubApk() {
+        val contentsJson = """
+            [
+              {
+                "name": "Hanzi-HSK.apk",
+                "sha": "cda8e8b55cd8723eb08e9de68a8d6ba0c8b7944f",
+                "size": 19856288,
+                "download_url": "https://raw.githubusercontent.com/divendplay123-ui/Hsk/main/apk/Hanzi-HSK.apk"
+              }
+            ]
+        """.trimIndent()
+        val blob = AppUpdateChecker.parseApkContentsJson(contentsJson)
+        assertNotNull(blob)
+        assertEquals("cda8e8b55cd8723eb08e9de68a8d6ba0c8b7944f", blob!!.sha)
+        assertEquals(19856288L, blob.sizeBytes)
+
+        val commitsJson = """
+            [
+              {
+                "sha": "47af60906712004f7e508be5c0d0ef114bdc23e0",
+                "commit": {
+                  "committer": { "date": "2026-11-27T14:02:28Z" },
+                  "message": "Пофикшены проценты\nподробности"
+                }
+              }
+            ]
+        """.trimIndent()
+        val commit = AppUpdateChecker.parseLatestCommitJson(commitsJson)
+        assertNotNull(commit)
+        assertEquals("47af609", commit!!.shortSha)
+        assertEquals("Пофикшены проценты", commit.message)
+        assertTrue(commit.commitTimeMs > 1_700_000_000_000L)
+    }
+
+    @Test
+    fun computeGitBlobSha1MatchesStandardGitHash() {
+        // Standard git hash-object for "hello\n" is ce013625030ba8dba906f756967f9e9ca394464a
+        val sha = AppUpdateChecker.computeGitBlobSha1("hello\n".toByteArray(Charsets.UTF_8))
+        assertEquals("ce013625030ba8dba906f756967f9e9ca394464a", sha)
+    }
+
+    @Test
     fun versionComparisonHandlesCodesAndSemver() {
         assertTrue(AppUpdateChecker.isNewerVersion(3, "1.2", 2, "1.1"))
         assertFalse(AppUpdateChecker.isNewerVersion(2, "1.1", 2, "1.1"))

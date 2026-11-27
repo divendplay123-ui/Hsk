@@ -143,6 +143,7 @@ class HanziViewModel(application: Application) : AndroidViewModel(application) {
         AppUpdateUiState(currentVersionName = BuildConfig.VERSION_NAME)
     )
     val updateState: StateFlow<AppUpdateUiState> = _updateState.asStateFlow()
+    private var lastUpdateCheckElapsedMs: Long = 0L
 
     init {
         viewModelScope.launch(Dispatchers.Default) {
@@ -923,16 +924,35 @@ class HanziViewModel(application: Application) : AndroidViewModel(application) {
         return ActiveRecallUiState(challenges = challenges)
     }
 
+    fun checkForUpdatesOnForeground() {
+        val now = System.currentTimeMillis()
+        if (now - lastUpdateCheckElapsedMs < 120_000L) return
+        checkForUpdates(silent = true)
+    }
+
     fun checkForUpdates(silent: Boolean = false) {
-        if (_updateState.value.isChecking) return
+        if (_updateState.value.isChecking) {
+            if (!silent) {
+                _updateState.value = _updateState.value.copy(
+                    statusMessage = "Проверяем обновления на GitHub…"
+                )
+            }
+            return
+        }
+        lastUpdateCheckElapsedMs = System.currentTimeMillis()
         viewModelScope.launch {
             _updateState.value = _updateState.value.copy(
                 isChecking = true,
                 statusMessage = if (silent) _updateState.value.statusMessage else "Проверяем обновления на GitHub…"
             )
+            val installedApkPath = runCatching {
+                getApplication<Application>().applicationInfo?.sourceDir
+            }.getOrNull()
             val result = AppUpdateChecker.checkForUpdate(
                 currentVersionCode = BuildConfig.VERSION_CODE,
-                currentVersionName = BuildConfig.VERSION_NAME
+                currentVersionName = BuildConfig.VERSION_NAME,
+                installedApkPath = installedApkPath,
+                buildTimestampMs = BuildConfig.BUILD_TIMESTAMP_MS
             )
             _updateState.value = when (result) {
                 is UpdateCheckResult.UpdateAvailable -> _updateState.value.copy(

@@ -28,12 +28,16 @@ import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -94,15 +98,31 @@ fun MainScreen(
     val writePracticeState by viewModel.writePracticeState.collectAsStateWithLifecycle()
     val updateState by viewModel.updateState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_START) {
+                viewModel.checkForUpdatesOnForeground()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     fun openUpdateUrl(url: String) {
-        val safeUrl = if (AppUpdateChecker.isTrustedGitHubUrl(url)) {
+        val baseUrl = if (AppUpdateChecker.isTrustedGitHubUrl(url)) {
             url
         } else {
             AppUpdateChecker.DEFAULT_DOWNLOAD_URL
         }
+        val finalUrl = if (baseUrl.contains("raw.githubusercontent.com") && !baseUrl.contains("?")) {
+            "$baseUrl?t=${System.currentTimeMillis()}"
+        } else {
+            baseUrl
+        }
         runCatching {
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(safeUrl)).apply {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(finalUrl)).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             context.startActivity(intent)

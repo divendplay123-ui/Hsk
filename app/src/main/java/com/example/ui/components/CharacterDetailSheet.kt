@@ -85,11 +85,12 @@ fun CharacterDetailSheet(
     }
     val isMultiCharWord = word != null && wordEntries.size > 1
 
-    var replayTrigger by remember(entry.character, word?.hanzi) { mutableIntStateOf(0) }
-    var singleCharReplayTrigger by remember(entry.character, word?.hanzi) { mutableIntStateOf(0) }
+    val playbackScopeKey = word?.hanzi ?: entry.character
+    var replayTrigger by remember(playbackScopeKey) { mutableIntStateOf(0) }
+    var singleCharReplayTrigger by remember(playbackScopeKey) { mutableIntStateOf(0) }
     var isFullWordPlayback by remember(word?.hanzi) { mutableStateOf(true) }
     var focusedCharIndex by remember(word?.hanzi) { mutableIntStateOf(0) }
-    var activeStrokeIndex by remember(entry.character, word?.hanzi) { mutableIntStateOf(-1) }
+    var activeStrokeIndex by remember(playbackScopeKey, focusedCharIndex) { mutableIntStateOf(-1) }
 
     val charTimeWeights = remember(wordEntries) {
         wordEntries.map { charEntry ->

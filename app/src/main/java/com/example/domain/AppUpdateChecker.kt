@@ -226,13 +226,34 @@ object AppUpdateChecker {
         )
     }.getOrNull()
 
-    internal fun parseIsoUtcMillis(iso: String): Long? = runCatching {
-        if (iso.isBlank()) return null
-        val fmt = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply {
-            timeZone = TimeZone.getTimeZone("UTC")
+    internal fun parseIsoUtcMillis(iso: String): Long? {
+        val trimmed = iso.trim()
+        if (trimmed.isEmpty()) return null
+        val normalized = trimmed
+            .replace(Regex("\\.(\\d+)")) { match ->
+                val frac = match.groupValues[1].padEnd(3, '0').take(3)
+                ".$frac"
+            }
+            .replace(Regex("([+-]\\d{2}):(\\d{2})$"), "$1$2")
+        val patterns = listOf(
+            "yyyy-MM-dd'T'HH:mm:ss'Z'",
+            "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
+            "yyyy-MM-dd'T'HH:mm:ssZ",
+            "yyyy-MM-dd'T'HH:mm:ss.SSSZ"
+        )
+        for (pattern in patterns) {
+            val parsed = runCatching {
+                val pos = java.text.ParsePosition(0)
+                val date = SimpleDateFormat(pattern, Locale.US).apply {
+                    isLenient = false
+                    timeZone = TimeZone.getTimeZone("UTC")
+                }.parse(normalized, pos)
+                if (date != null && pos.index == normalized.length) date.time else null
+            }.getOrNull()
+            if (parsed != null) return parsed
         }
-        fmt.parse(iso)?.time
-    }.getOrNull()
+        return null
+    }
 
     internal fun parseVersionJson(jsonText: String): AppUpdateInfo? = runCatching {
         val obj = JSONObject(jsonText)

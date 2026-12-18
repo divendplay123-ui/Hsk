@@ -44,6 +44,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -441,6 +442,7 @@ private fun CalligraphyCanvasCard(
     val gridColor = MaterialTheme.colorScheme.outline
     val surfaceColor = MaterialTheme.colorScheme.surface
     val warmTint = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
+    val latestOnStrokeCompleted by rememberUpdatedState(onStrokeCompleted)
 
     Surface(
         modifier = modifier
@@ -482,7 +484,7 @@ private fun CalligraphyCanvasCard(
                             },
                             onDragEnd = {
                                 if (activePathPoints.isNotEmpty()) {
-                                    onStrokeCompleted(activePathPoints.toList())
+                                    latestOnStrokeCompleted(activePathPoints.toList())
                                     activePathPoints.clear()
                                 }
                             },

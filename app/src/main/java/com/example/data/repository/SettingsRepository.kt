@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -14,7 +15,9 @@ import com.example.data.model.HskStandard
 import com.example.domain.SrsEngine
 import com.example.domain.SrsRating
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
+import java.io.IOException
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "hanzi_hsk_settings")
 
@@ -40,7 +43,15 @@ class SettingsRepository(private val context: Context) {
         val LAST_STUDY_EPOCH_DAY = longPreferencesKey("last_study_epoch_day")
     }
 
-    val settingsFlow: Flow<AppSettings> = context.dataStore.data.map { prefs ->
+    val settingsFlow: Flow<AppSettings> = context.dataStore.data
+        .catch { exception ->
+            if (exception is IOException) {
+                emit(emptyPreferences())
+            } else {
+                throw exception
+            }
+        }
+        .map { prefs ->
         val recentRaw = prefs[Keys.RECENT_CHARACTERS].orEmpty()
         val recentList = if (recentRaw.isBlank()) {
             emptyList()

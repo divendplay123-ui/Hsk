@@ -42,6 +42,7 @@ class HanziViewModel(application: Application) : AndroidViewModel(application) {
 
     companion object {
         private const val QUIZ_ROUND_SIZE = 10
+        private val DEFAULT_LEVELS: Set<HskLevel> = AppSettings().enabledLevels
     }
 
     private val settingsRepository = SettingsRepository(application.applicationContext)
@@ -113,27 +114,27 @@ class HanziViewModel(application: Application) : AndroidViewModel(application) {
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000L),
-        initialValue = HanziCatalog.wordsForLevels(setOf(HskLevel.HSK1), HskStandard.HSK_3_0)
+        initialValue = HanziCatalog.wordsForLevels(DEFAULT_LEVELS, HskStandard.HSK_3_0)
     )
 
     private val _recallState = MutableStateFlow(
-        buildRecallState(HanziCatalog.wordsForLevels(setOf(HskLevel.HSK1), HskStandard.HSK_3_0))
+        buildRecallState(HanziCatalog.wordsForLevels(DEFAULT_LEVELS, HskStandard.HSK_3_0))
     )
     val recallState: StateFlow<ActiveRecallUiState> = _recallState.asStateFlow()
 
     private val _matchState = MutableStateFlow(
-        buildMatchState(HanziCatalog.wordsForLevels(setOf(HskLevel.HSK1), HskStandard.HSK_3_0))
+        buildMatchState(HanziCatalog.wordsForLevels(DEFAULT_LEVELS, HskStandard.HSK_3_0))
     )
     val matchState: StateFlow<MatchRoundUiState> = _matchState.asStateFlow()
 
     private val _quizState = MutableStateFlow(
-        buildQuizState(HanziCatalog.wordsForLevels(setOf(HskLevel.HSK1), HskStandard.HSK_3_0))
+        buildQuizState(HanziCatalog.wordsForLevels(DEFAULT_LEVELS, HskStandard.HSK_3_0))
     )
     val quizState: StateFlow<QuizUiState> = _quizState.asStateFlow()
 
     private val _writePracticeState = MutableStateFlow(
         buildWritePracticeState(
-            word = HanziCatalog.wordsForLevels(setOf(HskLevel.HSK1), HskStandard.HSK_3_0).firstOrNull(),
+            word = HanziCatalog.wordsForLevels(DEFAULT_LEVELS, HskStandard.HSK_3_0).firstOrNull(),
             standard = HskStandard.HSK_3_0
         )
     )
@@ -144,11 +145,12 @@ class HanziViewModel(application: Application) : AndroidViewModel(application) {
     )
     val updateState: StateFlow<AppUpdateUiState> = _updateState.asStateFlow()
     private var lastUpdateCheckElapsedMs: Long = 0L
+    private var pendingManualUpdateFeedback: Boolean = false
 
     init {
         viewModelScope.launch(Dispatchers.Default) {
             MakeMeAHanziRepository.preload()
-            HanziCatalog.entriesForLevels(setOf(HskLevel.HSK1), HskStandard.HSK_3_0).forEachIndexed { idx, entry ->
+            HanziCatalog.entriesForLevels(DEFAULT_LEVELS, HskStandard.HSK_3_0).forEachIndexed { idx, entry ->
                 AndroidGlyphRasterizer.getFeaturesForCharacter(entry.character)
                 if (idx % 24 == 0) yield()
             }
@@ -265,7 +267,7 @@ class HanziViewModel(application: Application) : AndroidViewModel(application) {
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000L),
-        initialValue = HanziCatalog.entriesForLevels(setOf(HskLevel.HSK1), HskStandard.HSK_3_0)
+        initialValue = HanziCatalog.entriesForLevels(DEFAULT_LEVELS, HskStandard.HSK_3_0)
     )
 
     val dictionaryWords: StateFlow<List<HskWordEntry>> = combine(
@@ -282,7 +284,7 @@ class HanziViewModel(application: Application) : AndroidViewModel(application) {
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000L),
-        initialValue = HanziCatalog.wordsForLevels(setOf(HskLevel.HSK1), HskStandard.HSK_3_0)
+        initialValue = HanziCatalog.wordsForLevels(DEFAULT_LEVELS, HskStandard.HSK_3_0)
     )
 
     fun addDrawnStroke(points: List<StrokePoint>, canvasSize: Float) {
@@ -513,6 +515,7 @@ class HanziViewModel(application: Application) : AndroidViewModel(application) {
 
     fun rateFlashcardSrs(word: HskWordEntry, rating: SrsRating) {
         val standard = settings.value.hskStandard
+        var updatedSessionSize: Int? = null
         if (rating == SrsRating.AGAIN && _flashcardDeckMode.value == FlashcardDeckMode.SRS_QUEUE) {
             val currentNums = _flashcardSessionNumbers.value.toMutableList()
             val idx = _flashcardIndex.value
@@ -520,12 +523,17 @@ class HanziViewModel(application: Application) : AndroidViewModel(application) {
                 val reinsertPos = (idx + 4).coerceAtMost(currentNums.size)
                 currentNums.add(reinsertPos, word.number)
                 _flashcardSessionNumbers.value = currentNums
+                updatedSessionSize = currentNums.size
             }
         }
         viewModelScope.launch {
             settingsRepository.recordSrsReview(word.number, rating, standard)
         }
-        nextFlashcard()
+        val effectiveDeckSize = updatedSessionSize ?: studyDeck.value.size
+        if (effectiveDeckSize > 0) {
+            _flashcardIndex.value = (_flashcardIndex.value + 1) % effectiveDeckSize
+            _isFlashcardFlipped.value = false
+        }
     }
 
     fun markFlashcardResult(word: HskWordEntry, mastered: Boolean) {
@@ -759,7 +767,7 @@ class HanziViewModel(application: Application) : AndroidViewModel(application) {
         val current = _writePracticeState.value
         val word = current.targetWord ?: return
         val standard = settings.value.hskStandard
-        val entries = word.hanzi.mapNotNull { HanziCatalog.findByCharacter(it.toString(), standard) }
+        val entries = HanziCatalog.resolveWordEntries(word, standard)
         val safeIdx = index.coerceIn(0, (entries.size - 1).coerceAtLeast(0))
         val targetEntry = entries.getOrNull(safeIdx) ?: return
         _writePracticeState.value = current.copy(
@@ -776,17 +784,27 @@ class HanziViewModel(application: Application) : AndroidViewModel(application) {
         val target = current.target ?: return
         if (current.strokes.isEmpty()) return
 
+        val expectedTargetChar = target.character
+        val expectedStrokeCount = current.strokes.size
+        val alreadySucceeded = current.checkResult?.isSuccess == true
+        val strokesSnapshot = current.strokes
+        val targetWordSnapshot = current.targetWord
         val currentSettings = settings.value
         val standard = currentSettings.hskStandard
         viewModelScope.launch(Dispatchers.Default) {
             val candidates = StrokeRecognizer.matchCandidates(
-                drawnStrokes = current.strokes,
+                drawnStrokes = strokesSnapshot,
                 enabledLevels = currentSettings.enabledLevels,
                 strictStrokeCount = false,
                 hskStandard = standard,
                 templateFeaturesProvider = AndroidGlyphRasterizer::getFeaturesForCharacter,
                 limit = 12
             )
+            val latest = _writePracticeState.value
+            if (latest.target?.character != expectedTargetChar || latest.strokes.size != expectedStrokeCount) {
+                return@launch
+            }
+
             val rankIndex = candidates.indexOfFirst { it.entry.character == target.character }
             val matchedRank = if (rankIndex >= 0) rankIndex + 1 else null
             val isSuccess = matchedRank != null && matchedRank <= 3
@@ -797,21 +815,30 @@ class HanziViewModel(application: Application) : AndroidViewModel(application) {
                 candidates.firstOrNull()?.confidence ?: 0f
             }
 
-            if (isSuccess) {
+            if (isSuccess && !alreadySucceeded) {
                 settingsRepository.setCharacterMastered(target.character, true)
-                current.targetWord?.let { word ->
+                targetWordSnapshot?.let { word ->
                     settingsRepository.recordSrsReview(word.number, SrsRating.GOOD, standard)
                 }
             }
 
-            _writePracticeState.value = _writePracticeState.value.copy(
+            val currentLatest = _writePracticeState.value
+            if (currentLatest.target?.character != expectedTargetChar || currentLatest.strokes.size != expectedStrokeCount) {
+                return@launch
+            }
+
+            _writePracticeState.value = currentLatest.copy(
                 checkResult = WriteCheckResult(
                     isSuccess = isSuccess,
                     matchedRank = matchedRank,
                     bestGuess = bestGuess,
                     confidence = confidence
                 ),
-                completedCount = if (isSuccess) current.completedCount + 1 else current.completedCount
+                completedCount = if (isSuccess && !alreadySucceeded) {
+                    currentLatest.completedCount + 1
+                } else {
+                    currentLatest.completedCount
+                }
             )
         }
     }
@@ -852,8 +879,7 @@ class HanziViewModel(application: Application) : AndroidViewModel(application) {
         standard: HskStandard = HskStandard.HSK_3_0,
         completedCount: Int = 0
     ): WritePracticeState {
-        val firstCharEntry = word?.hanzi
-            ?.mapNotNull { HanziCatalog.findByCharacter(it.toString(), standard) }
+        val firstCharEntry = word?.let { HanziCatalog.resolveWordEntries(it, standard) }
             ?.firstOrNull()
             ?: HanziCatalog.allEntriesFor(standard).firstOrNull()
         return WritePracticeState(
@@ -931,6 +957,9 @@ class HanziViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun checkForUpdates(silent: Boolean = false) {
+        if (!silent) {
+            pendingManualUpdateFeedback = true
+        }
         if (_updateState.value.isChecking) {
             if (!silent) {
                 _updateState.value = _updateState.value.copy(
@@ -943,7 +972,11 @@ class HanziViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             _updateState.value = _updateState.value.copy(
                 isChecking = true,
-                statusMessage = if (silent) _updateState.value.statusMessage else "Проверяем обновления на GitHub…"
+                statusMessage = if (silent && !pendingManualUpdateFeedback) {
+                    _updateState.value.statusMessage
+                } else {
+                    "Проверяем обновления на GitHub…"
+                }
             )
             val installedApkPath = runCatching {
                 getApplication<Application>().applicationInfo?.sourceDir
@@ -954,6 +987,8 @@ class HanziViewModel(application: Application) : AndroidViewModel(application) {
                 installedApkPath = installedApkPath,
                 buildTimestampMs = BuildConfig.BUILD_TIMESTAMP_MS
             )
+            val showUserFeedback = !silent || pendingManualUpdateFeedback
+            pendingManualUpdateFeedback = false
             _updateState.value = when (result) {
                 is UpdateCheckResult.UpdateAvailable -> _updateState.value.copy(
                     isChecking = false,
@@ -964,11 +999,15 @@ class HanziViewModel(application: Application) : AndroidViewModel(application) {
                 UpdateCheckResult.UpToDate -> _updateState.value.copy(
                     isChecking = false,
                     availableUpdate = null,
-                    statusMessage = if (silent) null else "Установлена последняя версия"
+                    statusMessage = if (showUserFeedback) "Установлена последняя версия" else null
                 )
                 UpdateCheckResult.Failed -> _updateState.value.copy(
                     isChecking = false,
-                    statusMessage = if (silent) _updateState.value.statusMessage else "Не удалось проверить — проверьте интернет"
+                    statusMessage = if (showUserFeedback) {
+                        "Не удалось проверить — проверьте интернет"
+                    } else {
+                        _updateState.value.statusMessage
+                    }
                 )
             }
         }

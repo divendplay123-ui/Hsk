@@ -46,6 +46,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -405,12 +406,14 @@ fun WritePracticeSection(
 ) {
     val target = state.target ?: return
     val targetWord = state.targetWord
-    val wordChars = remember(targetWord, hskStandard) {
-        targetWord?.hanzi?.mapNotNull { HanziCatalog.findByCharacter(it.toString(), hskStandard) } ?: listOf(target)
+    val wordChars = remember(targetWord, hskStandard, target.character) {
+        val resolved = targetWord?.let { HanziCatalog.resolveWordEntries(it, hskStandard) }.orEmpty()
+        if (resolved.isNotEmpty()) resolved else listOf(target)
     }
 
     val activePathPoints = remember(target.character) { mutableStateListOf<StrokePoint>() }
     var canvasDimensionPx by remember { mutableFloatStateOf(600f) }
+    val latestOnStrokeCompleted by rememberUpdatedState(onStrokeCompleted)
 
     val inkColor = MaterialTheme.colorScheme.onSurface
     val gridColor = MaterialTheme.colorScheme.outline
@@ -504,8 +507,10 @@ fun WritePracticeSection(
                                 selected = selected,
                                 onClick = { onSelectCharIndex(idx) },
                                 label = {
+                                    val revealChar = state.showHintAnimation ||
+                                        (selected && state.checkResult?.isSuccess == true)
                                     Text(
-                                        text = if (state.showHintAnimation || selected) {
+                                        text = if (revealChar) {
                                             "${idx + 1}. ${ch.character} (${ch.pinyin})"
                                         } else {
                                             "${idx + 1}-й иерогл. (${ch.pinyin})"
@@ -617,7 +622,7 @@ fun WritePracticeSection(
                                     },
                                     onDragEnd = {
                                         if (activePathPoints.isNotEmpty()) {
-                                            onStrokeCompleted(
+                                            latestOnStrokeCompleted(
                                                 activePathPoints.toList(),
                                                 canvasDimensionPx
                                             )

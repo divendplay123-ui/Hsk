@@ -110,6 +110,7 @@ object StudyTechniquesEngine {
         word: HskWordEntry,
         allPoolChars: List<String>
     ): RecallChallenge.AssembleChallenge? {
+        if (word.hanzi.any { it.code < 0x4E00 }) return null
         val targetChars = word.hanzi.map { it.toString() }
         if (targetChars.isEmpty() || targetChars.size > 4) return null
 

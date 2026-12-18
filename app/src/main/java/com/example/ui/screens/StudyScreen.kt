@@ -559,8 +559,7 @@ private fun FlashcardsSection(
     val word = deck[safeIndex]
     val srsState = srsRecords[word.number]
     val isMastered = word.number in masteredWords
-    val charEntries = word.hanzi
-        .mapNotNull { HanziCatalog.findByCharacter(it.toString(), hskStandard) }
+    val charEntries = HanziCatalog.resolveWordEntries(word, hskStandard)
         .distinctBy { it.character }
 
     val rotation by animateFloatAsState(

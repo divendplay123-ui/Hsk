@@ -125,11 +125,24 @@ class AppUpdateCheckerTest {
     @Test
     fun versionComparisonHandlesCodesAndSemver() {
         assertTrue(AppUpdateChecker.isNewerVersion(3, "1.2", 2, "1.1"))
+        assertTrue(AppUpdateChecker.isNewerVersion(5, "1.3.0", 4, "1.2.1"))
         assertFalse(AppUpdateChecker.isNewerVersion(2, "1.1", 2, "1.1"))
         assertFalse(AppUpdateChecker.isNewerVersion(1, "1.0", 2, "1.1"))
         assertTrue(AppUpdateChecker.isNewerVersion(0, "1.2.0", 2, "1.1"))
         assertTrue(AppUpdateChecker.isNewerVersion(0, "v1.10", 2, "1.2"))
         assertFalse(AppUpdateChecker.isNewerVersion(0, "1.1", 2, "1.1"))
+    }
+
+    @Test
+    fun parseIsoUtcMillisHandlesUtcFractionalAndOffsetFormats() {
+        val utc = AppUpdateChecker.parseIsoUtcMillis("2026-11-27T14:02:28Z")
+        val frac = AppUpdateChecker.parseIsoUtcMillis("2026-11-27T14:02:28.500Z")
+        val offset = AppUpdateChecker.parseIsoUtcMillis("2026-11-27T17:02:28+03:00")
+        assertNotNull(utc)
+        assertNotNull(frac)
+        assertNotNull(offset)
+        assertEquals(utc, offset)
+        assertEquals(utc!! + 500L, frac)
     }
 
     @Test

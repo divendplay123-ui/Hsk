@@ -12,13 +12,13 @@ enum class HskStandard(
         key = "HSK30",
         label = "HSK 3.0 (новый)",
         shortLabel = "HSK 3.0",
-        descriptionRu = "1 788 слов · 895 иерогл. (1–4) + 297 слов / 210 иерогл. ВУЗ"
+        descriptionRu = "1 788 слов · 895 иерогл. (1–4) + 298 слов / 210 иерогл. ВУЗ"
     ),
     HSK_2_0(
         key = "HSK20",
         label = "HSK 2.0 (старый)",
         shortLabel = "HSK 2.0",
-        descriptionRu = "1 029 слов · 864 иерогл. (1–4) + 297 слов / 210 иерогл. ВУЗ"
+        descriptionRu = "1 029 слов · 864 иерогл. (1–4) + 298 слов / 210 иерогл. ВУЗ"
     );
 
     companion object {

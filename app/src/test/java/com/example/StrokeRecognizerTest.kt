@@ -19,13 +19,13 @@ class StrokeRecognizerTest {
 
     @Test
     fun catalogEntriesAreWellFormed() {
-        // Word counts after moving all 297 UNI curriculum words (Lessons 1-15) into UNI (level 5)
+        // Word counts after moving all 298 UNI curriculum words (Lessons 1-15) into UNI (level 5)
         assertEquals(117, HanziCatalog.wordCountForLevel(HskLevel.HSK1))
         assertEquals(187, HanziCatalog.wordCountForLevel(HskLevel.HSK2))
         assertEquals(489, HanziCatalog.wordCountForLevel(HskLevel.HSK3))
         assertEquals(995, HanziCatalog.wordCountForLevel(HskLevel.HSK4))
-        assertEquals(297, HanziCatalog.wordCountForLevel(HskLevel.UNI))
-        assertEquals(2085, HanziCatalog.allWords.size)
+        assertEquals(298, HanziCatalog.wordCountForLevel(HskLevel.UNI))
+        assertEquals(2086, HanziCatalog.allWords.size)
 
         // Unique character counts after moving all 210 UNI curriculum characters (Lessons 1-15) to UNI (level 5)
         assertEquals(77, HanziCatalog.countForLevel(HskLevel.HSK1))
@@ -53,8 +53,8 @@ class StrokeRecognizerTest {
         assertEquals(132, HanziCatalog.wordCountForLevel(HskLevel.HSK2, HskStandard.HSK_2_0))
         assertEquals(285, HanziCatalog.wordCountForLevel(HskLevel.HSK3, HskStandard.HSK_2_0))
         assertEquals(597, HanziCatalog.wordCountForLevel(HskLevel.HSK4, HskStandard.HSK_2_0))
-        assertEquals(297, HanziCatalog.wordCountForLevel(HskLevel.UNI, HskStandard.HSK_2_0))
-        assertEquals(1326, HanziCatalog.allWordsFor(HskStandard.HSK_2_0).size)
+        assertEquals(298, HanziCatalog.wordCountForLevel(HskLevel.UNI, HskStandard.HSK_2_0))
+        assertEquals(1327, HanziCatalog.allWordsFor(HskStandard.HSK_2_0).size)
 
         assertEquals(20, HanziCatalog.countForLevel(HskLevel.HSK1, HskStandard.HSK_2_0))
         assertEquals(153, HanziCatalog.countForLevel(HskLevel.HSK2, HskStandard.HSK_2_0))
@@ -106,6 +106,7 @@ class StrokeRecognizerTest {
             assertTrue("Missing 冰水 in $std UNI", uniWords.any { it.hanzi == "冰水" })
             assertTrue("Missing 看电视 in $std UNI", uniWords.any { it.hanzi == "看电视" })
             assertTrue("Missing 俄罗斯人 in $std UNI", uniWords.any { it.hanzi == "俄罗斯人" })
+            assertTrue("Missing 谁的 in $std UNI", uniWords.any { it.hanzi == "谁的" })
             assertFalse("Unexpected radical in $std UNI", uniWords.any { it.pos == "rad." })
             val uniChars = HanziCatalog.entriesForLevels(setOf(HskLevel.UNI), std).map { it.character }.toSet()
             assertTrue("Missing 王 in $std UNI", "王" in uniChars)

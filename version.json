@@ -1,6 +1,6 @@
 {
-  "versionCode": 7,
-  "versionName": "1.3.2",
-  "downloadUrl": "https://raw.githubusercontent.com/divendplay123-ui/Hsk/main/apk/Hanzi-HSK.apk",
-  "changelog": "Патч 1.3.2: полная сверка программы ВУЗ (уроки 1–15, без дублей в HSK 1–4) и исправление автообновления"
+  "versionCode": 8,
+  "versionName": "1.3.5",
+  "downloadUrl": "https://github.com/divendplay123-ui/Hsk/releases/download/v1.3.5/Hanzi-HSK-v1.3.5.apk",
+  "changelog": "Патч 1.3.5: автообновление и ссылки в README всегда скачивают свежий релиз без кэша"
 }

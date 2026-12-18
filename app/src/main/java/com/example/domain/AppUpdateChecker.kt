@@ -50,7 +50,7 @@ object AppUpdateChecker {
     private const val GITHUB_LATEST_RELEASE_API =
         "https://api.github.com/repos/divendplay123-ui/Hsk/releases/latest"
     const val DEFAULT_DOWNLOAD_URL =
-        "https://raw.githubusercontent.com/divendplay123-ui/Hsk/main/apk/Hanzi-HSK.apk"
+        "https://github.com/divendplay123-ui/Hsk/releases/latest/download/Hanzi-HSK.apk"
 
     // Generous timeouts so slow mobile networks / VPNs reliably reach GitHub in background
     private const val CONNECT_TIMEOUT_MS = 10_000
@@ -62,7 +62,8 @@ object AppUpdateChecker {
     private val ALLOWED_GITHUB_HOSTS = setOf(
         "github.com",
         "raw.githubusercontent.com",
-        "objects.githubusercontent.com"
+        "objects.githubusercontent.com",
+        "release-assets.githubusercontent.com"
     )
 
     internal data class RemoteApkBlob(

@@ -79,28 +79,74 @@ jobs:
       - name: Build APK
         run: gradle :app:assembleDebug --no-daemon --stacktrace
 
-      - name: Copy built APK to apk/Hanzi-HSK.apk
+      - name: Extract version and prepare APK files
+        id: meta
         run: |
-          mkdir -p apk
+          VERSION_CODE=$(grep -oP 'versionCode\s*=\s*\K\d+' app/build.gradle.kts)
+          VERSION_NAME=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts)
+          echo "version_code=${VERSION_CODE}" >> "$GITHUB_OUTPUT"
+          echo "version_name=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
+          mkdir -p apk build-release
           cp app/build/outputs/apk/debug/app-debug.apk apk/Hanzi-HSK.apk
-          ls -lh apk/Hanzi-HSK.apk
+          cp app/build/outputs/apk/debug/app-debug.apk "build-release/Hanzi-HSK-v${VERSION_NAME}.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "build-release/Hanzi-HSK.apk"
+          ls -lh apk/Hanzi-HSK.apk "build-release/Hanzi-HSK-v${VERSION_NAME}.apk"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Hanzi-HSK-apk
-          path: apk/Hanzi-HSK.apk
+          name: Hanzi-HSK-v${{ steps.meta.outputs.version_name }}
+          path: build-release/Hanzi-HSK-v${{ steps.meta.outputs.version_name }}.apk
 
-      - name: Commit and push updated APK
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION_NAME: ${{ steps.meta.outputs.version_name }}
         run: |
-          VERSION_NAME=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts || echo "latest")
+          TAG="v${VERSION_NAME}"
+          CHANGELOG=$(python3 -c "import json; print(json.load(open('version.json', encoding='utf-8')).get('changelog', ''))" 2>/dev/null || echo "Релиз ${TAG}")
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" \
+              "build-release/Hanzi-HSK-v${VERSION_NAME}.apk" \
+              "build-release/Hanzi-HSK.apk" \
+              --clobber
+            gh release edit "${TAG}" --latest --notes "${CHANGELOG}"
+          else
+            gh release create "${TAG}" \
+              "build-release/Hanzi-HSK-v${VERSION_NAME}.apk" \
+              "build-release/Hanzi-HSK.apk" \
+              --title "Hanzi HSK ${TAG}" \
+              --notes "${CHANGELOG}" \
+              --latest
+          fi
+
+      - name: Sync version.json and commit updated APK
+        env:
+          VERSION_CODE: ${{ steps.meta.outputs.version_code }}
+          VERSION_NAME: ${{ steps.meta.outputs.version_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib
+          p = pathlib.Path('version.json')
+          data = json.loads(p.read_text(encoding='utf-8')) if p.exists() else {}
+          vc = int(os.environ['VERSION_CODE'])
+          vn = os.environ['VERSION_NAME']
+          repo = os.environ['REPO']
+          data['versionCode'] = vc
+          data['versionName'] = vn
+          data['downloadUrl'] = f"https://github.com/{repo}/releases/download/v{vn}/Hanzi-HSK-v{vn}.apk"
+          if not data.get('changelog'):
+              data['changelog'] = f"Обновление до версии v{vn}"
+          p.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding='utf-8')
+          PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f apk/Hanzi-HSK.apk
+          git add -f apk/Hanzi-HSK.apk version.json
           if git diff --cached --quiet; then
-            echo "No changes to apk/Hanzi-HSK.apk"
+            echo "No changes to commit"
           else
-            git commit -m "ci: build Hanzi-HSK.apk v${VERSION_NAME} [skip ci]"
+            git commit -m "ci: release Hanzi-HSK v${VERSION_NAME} [skip ci]"
             git pull --rebase origin main
             git push origin HEAD:main
           fi

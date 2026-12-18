@@ -1,6 +1,6 @@
 {
-  "versionCode": 5,
-  "versionName": "1.3.0",
+  "versionCode": 6,
+  "versionName": "1.3.1",
   "downloadUrl": "https://raw.githubusercontent.com/divendplay123-ui/Hsk/main/apk/Hanzi-HSK.apk",
-  "changelog": "Урок 15 в блоке ВУЗ и исправление ошибок"
+  "changelog": "Все слова и иероглифы программы ВУЗ перенесены в блок ВУЗ; исправлено автообновление"
 }

@@ -1,303 +1,120 @@
-1	1	爱	ài	v.	любить; любовь	to love
-2	1	八	bā	num.	восемь	eight
-3	1	爸爸	bàba	n.	папа, отец	dad; father
 4	1	吧	ba	part.	частица предложения или согласия	modal particle for suggestions or confirmation
 5	1	白天	báitiān	n.	днём, дневное время	daytime
 6	1	百	bǎi	num.	сто	hundred
-7	1	半	bàn	num.	половина	half
 8	1	包子	bāozi	n.	баоцзы (паровой пирожок)	steamed stuffed bun
-9	1	杯子	bēizi	n.	чашка, стакан	cup; glass
-10	1	本	běn	mw.	сч. слово для книг и тетрадей; корень	measure word for books
 11	1	边	biān	n. / suffix	сторона, край	side
 12	1	病	bìng	n. / v.	болезнь; болеть	illness; to be ill
-13	1	不	bù	adv.	не, нет	not; no
-14	1	不客气	bú kèqi	phr.	не за что, пожалуйста	you're welcome
 15	1	不要	búyào	adv.	не надо, не следует	don't; do not
-16	1	菜	cài	n.	блюдо, овощи	dish; vegetable
-17	1	茶	chá	n.	чай	tea
 18	1	唱	chàng	v.	петь	to sing
 19	1	超市	chāoshì	n.	супермаркет	supermarket
 20	1	车	chē	n.	машина, транспорт	vehicle; car
-21	1	吃	chī	v.	есть, кушать	to eat
 22	1	出租车	chūzūchē	n.	такси	taxi
 23	1	穿	chuān	v.	надевать, носить	to wear
 24	1	打电话	dǎ diànhuà	v. phr.	звонить по телефону	to make a phone call
-25	1	大	dà	adj.	большой	big
 26	1	大家	dàjiā	pron.	все	everyone
-27	1	大学	dàxué	n.	университет	university
 28	1	大学生	dàxuéshēng	n.	студент вуза	university student
 29	1	到	dào	v.	прибывать, до (места/времени)	to arrive; reach
-30	1	的	de	part.	притяжательная частица	possessive / modifying particle
-31	1	第	dì	prefix	префикс порядковых числительных	ordinal prefix
-32	1	弟弟	dìdi	n.	младший брат	younger brother
-33	1	点	diǎn	mw.	час (времени); точка	o'clock; point
 34	1	店	diàn	n.	магазин, лавка	shop; store
 35	1	电话	diànhuà	n.	телефон, звонок	telephone; phone call
-36	1	电脑	diànnǎo	n.	компьютер	computer
-37	1	电视	diànshì	n.	телевизор, телевидение	television
-38	1	电影	diànyǐng	n.	фильм, кино	movie; film
 39	1	电影院	diànyǐngyuàn	n.	кинотеатр	cinema; movie theater
-40	1	东西	dōngxi	n.	вещь, предмет	thing; object
-41	1	都	dōu	adv.	все, оба	all; both
-42	1	读	dú	v.	читать (вслух)	to read
 43	1	读书	dúshū	v.	читать книги; учиться	to read; study
-44	1	对	duì	adj. / prep.	правильный; по отношению к	correct; toward / to
-45	1	对不起	duìbuqǐ	v.	извините, простите	sorry
-46	1	多	duō	adj. / v. / pron.	много; насколько	many; much; how many / much
-47	1	多少	duōshao	pron.	сколько	how many; how much
-48	1	儿子	érzi	n.	сын	son
-49	1	二	èr	num.	два	two
-50	1	饭	fàn	n.	еда, варёный рис	rice; meal
 51	1	饭店	fàndiàn	n.	ресторан, гостиница	restaurant
 52	1	房间	fángjiān	n.	комната, номер	room
 53	1	非常	fēicháng	adv.	очень, чрезвычайно	very; extremely
 54	1	飞机	fēijī	n.	самолёт	airplane
-55	1	分	fēn	mw.	минута; делить; балл	minute
 56	1	分钟	fēnzhōng	mw.	минута	minute
 57	1	高兴	gāoxìng	adj.	радостный, довольный	happy; glad
 58	1	歌	gē	n.	песня	song
-59	1	哥哥	gēge	n.	старший брат	older brother
-60	1	个	gè	mw.	универсальное счётное слово	general measure word
 61	1	给	gěi	v.	давать; для	to give
 62	1	公司	gōngsī	n.	компания, фирма	company
-63	1	工作	gōngzuò	v. / n.	работа; работать	to work; work / job
-64	1	狗	gǒu	n.	собака	dog
 65	1	贵	guì	adj.	дорогой	expensive
 66	1	国	guó	n.	страна, государство	country
 67	1	还	hái	adv.	ещё, всё ещё; также	still; also
 68	1	孩子	háizi	n.	ребёнок, дети	child
-69	1	汉语	Hànyǔ	n.	китайский язык	Chinese language
-70	1	汉字	Hànzì	n.	китайский иероглиф	Chinese character
-71	1	好	hǎo	adj.	хороший, хорошо	good
-72	1	好吃	hǎochī	adj.	вкусный	delicious; tasty
 73	1	好看	hǎokàn	adj.	красивый, интересный	good-looking; nice
 74	1	好听	hǎotīng	adj.	приятный на слух	pleasant to hear
 75	1	好玩儿	hǎowánr	adj.	весёлый, забавный	fun; amusing
-76	1	号	hào	n. / mw.	номер, число месяца	number; day of the month
-77	1	喝	hē	v.	пить	to drink
-78	1	和	hé	prep. / conj.	и, с	and; with
-79	1	很	hěn	adv.	очень	very
 80	1	后	hòu	n.	после, позади	back; behind; after
-81	1	回	huí	v.	возвращаться; раз	to return; go back
-82	1	会	huì	v.	уметь, мочь	can; know how to
 83	1	火车	huǒchē	n.	поезд	train
 84	1	鸡蛋	jīdàn	n.	куриное яйцо	egg
-85	1	几	jǐ	pron. / num.	сколько, несколько	how many; a few
-86	1	家	jiā	n. / mw.	дом, семья; сч. слово для заведений	home; family; measure word for businesses
 87	1	家人	jiārén	n.	члены семьи, родные	family member
 88	1	见	jiàn	v.	видеть, встречаться	to see; meet
 89	1	件	jiàn	mw.	сч. слово для одежды и дел	measure word for items / matters
 90	1	饺子	jiǎozi	n.	пельмени (цзяоцзы)	dumpling
-91	1	叫	jiào	v.	звать, называться	to be called; call
-92	1	姐姐	jiějie	n.	старшая сестра	older sister
-93	1	今年	jīnnián	n.	этот год	this year
-94	1	今天	jīntiān	n.	сегодня	today
-95	1	九	jiǔ	num.	девять	nine
 96	1	觉得	juéde	v.	считать, чувствовать	to think; feel
 97	1	开	kāi	v.	открывать, включать, водить	to open; start
 98	1	开车	kāichē	v.	водить машину	to drive
-99	1	看	kàn	v.	смотреть, читать	to look at; watch; read
 100	1	看病	kànbìng	v.	лечиться, идти к врачу	to see a doctor
 101	1	看见	kànjiàn	v.	увидеть	to see
 102	1	可以	kěyǐ	v. / adj.	можно, разрешается	can; may; okay
-103	1	课	kè	n.	урок, занятие	class; lesson
-104	1	口	kǒu	n. / mw.	рот; сч. слово для членов семьи	mouth; measure word for people
-105	1	块	kuài	mw.	юань (разг.); кусок	measure word for pieces or money
-106	1	来	lái	v.	приходить, приезжать	to come
-107	1	老师	lǎoshī	n.	учитель, преподаватель	teacher
-108	1	了	le	part.	частица завершённости или перемены	particle marking completion or change
-109	1	冷	lěng	adj.	холодный, холодно	cold
-110	1	里	lǐ	n.	внутри, в	inside; in
-111	1	两	liǎng	num.	два (перед счётным словом)	two
 112	1	零	líng	num.	ноль	zero
-113	1	六	liù	num.	шесть	six
-114	1	妈妈	māma	n.	мама	mom; mother
-115	1	吗	ma	part.	вопросительная частица	question particle
-116	1	买	mǎi	v.	покупать	to buy
 117	1	卖	mài	v.	продавать	to sell
-118	1	忙	máng	adj. / v.	занятой	busy; to be busy
-119	1	猫	māo	n.	кошка	cat
-120	1	没关系	méi guānxi	phr.	ничего страшного	it's okay; never mind
 121	1	没事	méishì	v.	всё в порядке, пустяки	it's okay; nothing is wrong
-122	1	没有	méiyǒu	v. / adv.	нет, не иметь	to not have; there is not
-123	1	妹妹	mèimei	n.	младшая сестра	younger sister
 124	1	们	men	suffix	суффикс множественного числа	plural suffix
-125	1	米饭	mǐfàn	n.	варёный рис	cooked rice
 126	1	面包	miànbāo	n.	хлеб	bread
 127	1	面条儿	miàntiáor	n.	лапша	noodles
-128	1	明年	míngnián	n.	следующий год	next year
-129	1	明天	míngtiān	n.	завтра	tomorrow
-130	1	名字	míngzi	n.	имя, название	name
-131	1	哪	nǎ	pron.	какой, который	which
-132	1	哪个	nǎge	pron.	какой именно	which one
-133	1	哪里	nǎlǐ	pron.	где, куда	where
-134	1	哪儿	nǎr	pron.	где, куда	where
-135	1	哪些	nǎxiē	pron.	какие	which ones
-136	1	那	nà	pron.	тот, тогда	that; then
 137	1	那边	nàbiān	pron.	там, та сторона	over there
-138	1	那个	nàge	pron.	тот	that one
 139	1	那里	nàlǐ	pron.	там, туда	there
-140	1	那儿	nàr	pron.	там, туда	there
-141	1	那些	nàxiē	pron.	те	those
 142	1	男	nán	adj.	мужчина, мужской	male
 143	1	男朋友	nánpéngyou	n.	парень, молодой человек	boyfriend
-144	1	呢	ne	part.	частица встречного вопроса / длительности	question / continuation particle
-145	1	能	néng	v.	мочь, быть в состоянии	can; be able to
-146	1	你	nǐ	pron.	ты	you
-147	1	你好	nǐ hǎo	phr.	здравствуйте, привет	hello
-148	1	你们	nǐmen	pron.	вы	you (plural)
-149	1	年	nián	n. / mw.	год	year
-150	1	您	nín	pron.	Вы (вежливо)	you (polite)
 151	1	牛奶	niúnǎi	n.	молоко	milk
 152	1	女	nǚ	adj.	женщина, женский	female
-153	1	女儿	nǚ’ér	n.	дочь	daughter
 154	1	女朋友	nǚpéngyou	n.	девушка (возлюбленная)	girlfriend
 155	1	女士	nǚshì	n.	госпожа, дама	Ms.; lady
-156	1	朋友	péngyou	n.	друг	friend
 157	1	便宜	piányi	adj.	дешёвый	cheap; inexpensive
 158	1	漂亮	piàoliang	adj.	красивый	beautiful; pretty
 159	1	苹果	píngguǒ	n.	яблоко	apple
-160	1	七	qī	num.	семь	seven
 161	1	起床	qǐchuáng	v.	вставать с постели	to get up
 162	1	千	qiān	num.	тысяча	thousand
-163	1	前	qián	n.	перед, прежний	front; before
-164	1	钱	qián	n.	деньги	money
-165	1	请	qǐng	v.	пожалуйста; приглашать	please; to invite
-166	1	请问	qǐngwèn	v.	подскажите, пожалуйста	may I ask...
-167	1	去	qù	v.	идти, ехать (туда)	to go
 168	1	去年	qùnián	n.	прошлый год	last year
-169	1	热	rè	adj.	горячий, жарко	hot
-170	1	人	rén	n.	человек, люди	person; people
 171	1	认识	rènshi	v.	знать, быть знакомым	to know; recognize
-172	1	日	rì	mw.	день, число, солнце	day; date
-173	1	三	sān	num.	три	three
-174	1	商店	shāngdiàn	n.	магазин	store; shop
-175	1	上	shàng	n. / v.	верх, на; подниматься	up; above; to go up
 176	1	上班	shàngbān	v.	идти на работу	to go to work
 177	1	上课	shàngkè	v.	быть на уроке, начинать урок	to attend class
-178	1	上午	shàngwǔ	n.	первая половина дня, утро	morning
 179	1	上学	shàngxué	v.	ходить в школу / на учёбу	to go to school
-180	1	少	shǎo	adj. / v.	мало, немного	few; little
-181	1	谁	shéi/shuí	pron.	кто	who
-182	1	什么	shénme	pron.	что, какой	what
 183	1	生病	shēngbìng	v.	заболеть	to get sick
-184	1	十	shí	num.	десять	ten
-185	1	时候	shíhou	n.	время, момент	time; moment
 186	1	时间	shíjiān	n.	время	time
 187	1	事	shì	n.	дело, событие	matter; thing
-188	1	是	shì	v.	быть, являться	to be
 189	1	手机	shǒujī	n.	мобильный телефон	cell phone; mobile phone
-190	1	书	shū	n.	книга	book
-191	1	书店	shūdiàn	n.	книжный магазин	bookstore
-192	1	水	shuǐ	n.	вода	water
-193	1	水果	shuǐguǒ	n.	фрукты	fruit
 194	1	睡	shuì	v.	спать	to sleep
-195	1	睡觉	shuìjiào	v.	спать, ложиться спать	to sleep
-196	1	说	shuō	v.	говорить, сказать	to speak; say
 197	1	说话	shuōhuà	v.	разговаривать	to talk; speak
-198	1	四	sì	num.	четыре	four
-199	1	岁	suì	mw.	год (о возрасте)	years old
-200	1	他	tā	pron.	он	he; him
-201	1	它	tā	pron.	оно (о предметах и животных)	it
-202	1	她	tā	pron.	она	she; her
-203	1	他们	tāmen	pron.	они	they; them (male / mixed group)
-204	1	它们	tāmen	pron.	они (неодуш./животные)	they; them (things / animals)
-205	1	她们	tāmen	pron.	они (жен.)	they; them (female group)
-206	1	太	tài	adv.	слишком, очень	too; very
-207	1	天	tiān	n. / mw.	день, небо	day
-208	1	天气	tiānqì	n.	погода	weather
 209	1	听	tīng	v.	слушать	to listen
 210	1	听见	tīngjiàn	v.	услышать	to hear
-211	1	同学	tóngxué	n.	одноклассник, сокурсник	classmate
 212	1	外	wài	n.	снаружи, внешний	outside; outer
 213	1	外边	wàibian	n.	снаружи, на улице	outside
 214	1	玩	wán	v.	играть, развлекаться	to play; have fun
 215	1	晚	wǎn	adj.	поздний, поздно	late
 216	1	晚饭	wǎnfàn	n.	ужин	dinner
 217	1	晚上	wǎnshang	n.	вечер	evening; night
-218	1	喂	wèi	interj.	алло; эй	hello (on the phone)
-219	1	问	wèn	v.	спрашивать	to ask
 220	1	问题	wèntí	n.	вопрос, проблема	question; problem
-221	1	我	wǒ	pron.	я	I; me
-222	1	我们	wǒmen	pron.	мы	we; us
-223	1	五	wǔ	num.	пять	five
-224	1	午饭	wǔfàn	n.	обед	lunch
-225	1	喜欢	xǐhuan	v.	нравиться, любить	to like
-226	1	下	xià	n. / v. / mw.	низ, под; спускаться; раз	down; below; to go down; time (of an action)
-227	1	下雨	xià yǔ	v. phr.	идёт дождь	to rain
 228	1	下班	xiàbān	v.	заканчивать работу	to get off work
 229	1	下课	xiàkè	v.	заканчивать урок	to finish class
-230	1	下午	xiàwǔ	n.	после полудня, день	afternoon
 231	1	先生	xiānsheng	n.	господин	Mr.; sir
-232	1	现在	xiànzài	n.	сейчас	now
-233	1	想	xiǎng	v.	хотеть, думать, скучать	to want; think
-234	1	小	xiǎo	adj. / prefix	маленький	small; little
 235	1	小朋友	xiǎopéngyǒu	n.	ребёнок, малыш	child
 236	1	小时	xiǎoshí	n.	час (длительность)	hour
-237	1	小学	xiǎoxué	n.	начальная школа	primary school
 238	1	小学生	xiǎoxuéshēng	n.	ученик начальной школы	primary school student
-239	1	些	xiē	mw.	несколько, немного	some; a few
-240	1	写	xiě	v.	писать	to write
-241	1	谢谢	xièxie	v.	спасибо	thank you; to thank
 242	1	新	xīn	adj.	новый	new
-243	1	星期	xīngqī	n.	неделя	week
-244	1	星期日	xīngqīrì	n.	воскресенье	Sunday
-245	1	星期天	xīngqītiān	n.	воскресенье	Sunday
 246	1	休息	xiūxi	v.	отдыхать	to rest
-247	1	学	xué	v.	учить, учиться	to learn; study
-248	1	学生	xuéshēng	n.	ученик, студент	student
-249	1	学习	xuéxí	v.	учиться, изучать	to study; learn
-250	1	学校	xuéxiào	n.	школа, учебное заведение	school
 251	1	雪	xuě	n.	снег	snow
 252	1	要	yào	v.	хотеть, нужно, собираться	to want; need
-253	1	也	yě	adv.	тоже, также	also; too
-254	1	一	yī	num.	один	one
 255	1	衣服	yīfu	n.	одежда	clothes
-256	1	医生	yīshēng	n.	врач, доктор	doctor
-257	1	医院	yīyuàn	n.	больница	hospital
 258	1	一半	yíbàn	num.	половина	half
 259	1	一下	yíxià	num.-mw.	разок, ненадолго	once; a little
-260	1	椅子	yǐzi	n.	стул	chair
 261	1	一点儿	yìdiǎnr	num.-mw.	немного, чуть-чуть	a little; a bit
-262	1	一些	yìxiē	num.-mw.	несколько, некоторые	some; a few
-263	1	有	yǒu	v.	иметь, есть	to have; there is / are
 264	1	有的	yǒude	pron.	некоторые	some (of them)
 265	1	有点儿	yǒudiǎnr	adv.	немного, слегка	a little; slightly
 266	1	有些	yǒuxiē	pron.	некоторые, кое-какие	some; some of
-267	1	雨	yǔ	n.	дождь	rain
-268	1	元	yuán	mw.	юань (денежная единица)	yuan (Chinese currency)
-269	1	月	yuè	n.	месяц, луна	month
 270	1	再	zài	adv.	снова, ещё	again; then
-271	1	在	zài	v. / prep. / adv.	находиться в; в процессе	to be at; at / in; in the process of
-272	1	再见	zàijiàn	v.	до свидания	goodbye
 273	1	早	zǎo	adj.	рано, ранний	early
 274	1	早饭	zǎofàn	n.	завтрак	breakfast
 275	1	早上	zǎoshang	n.	утро	morning
-276	1	怎么	zěnme	pron.	как, каким образом	how
-277	1	怎么样	zěnmeyàng	pron.	как насчёт, каков	how about; what do you think
 278	1	找	zhǎo	v.	искать	to look for; find
-279	1	这	zhè	pron.	этот	this
 280	1	这边	zhèbiān	pron.	эта сторона, здесь	this side; here
-281	1	这个	zhège	pron.	этот	this one
 282	1	这里	zhèlǐ	pron.	здесь	here
-283	1	这儿	zhèr	pron.	здесь, тут	here
-284	1	这些	zhèxiē	pron.	эти	these
 285	1	真	zhēn	adv.	действительно, настоящий	really; truly
 286	1	正在	zhèngzài	adv.	как раз сейчас (в процессе)	in the process of; currently
 287	1	只	zhī	mw.	счётное слово для животных и парных предметов	measure word for animals / one of a pair
 288	1	知道	zhīdào	v.	знать	to know
-289	1	中国	Zhōngguó	n.	Китай	China
-290	1	中文	Zhōngwén	n.	китайский язык	Chinese language
-291	1	中午	zhōngwǔ	n.	полдень	noon
-292	1	中学	zhōngxué	n.	средняя школа	middle school
 293	1	中学生	zhōngxuéshēng	n.	ученик средней школы	middle school student
-294	1	住	zhù	v.	жить, проживать	to live; reside
-295	1	桌子	zhuōzi	n.	стол	table; desk
-296	1	字	zì	n.	иероглиф, буква	Chinese character
-297	1	昨天	zuótiān	n.	вчера	yesterday
-298	1	坐	zuò	v.	сидеть, ехать на	to sit
-299	1	做	zuò	v.	делать, готовить	to do; make
-300	1	做饭	zuò fàn	v. phr.	готовить еду	to cook
 301	2	啊	a	part.	модальная частица в конце фразы (а, да)	modal particle; ah
 302	2	爱好	àihào	v. / n.	хобби, увлечение; любить	to like; hobby
 303	2	白色	báisè	n.	белый цвет	white; the color white
@@ -305,7 +122,6 @@
 305	2	帮	bāng	v.	помогать	to help
 306	2	帮忙	bāngmáng	v.	помогать, оказывать помощь	to help; do a favor
 307	2	包	bāo	v. / n. / mw.	сумка, пакет; заворачивать	to wrap; bag / package; pack
-308	2	本子	běnzi	n.	тетрадь, блокнот	notebook
 309	2	比	bǐ	v. / prep.	сравнивать; чем	to compare; than
 310	2	笔	bǐ	n.	ручка, карандаш, кисть	pen
 311	2	别	bié	adv.	не надо; другой	don't
@@ -319,7 +135,6 @@
 319	2	出门	chūmén	v.	выходить из дома	to go out; leave home
 320	2	出去	chūqù	v.	выходить (туда)	to go out
 321	2	床	chuáng	n.	кровать	bed
-322	2	词	cí	n.	слово	word
 323	2	次	cì	mw.	раз	time; occurrence
 324	2	从	cóng	prep.	из, от, с	from
 325	2	从小	cóngxiǎo	adv.	с детства	since childhood
@@ -333,7 +148,6 @@
 333	2	地	de	part.	частица обстоятельства образа действия (-о)	adverbial particle before a verb
 334	2	等	děng	v.	ждать, ожидать	to wait
 335	2	地铁	dìtiě	n.	метро	subway; metro
-336	2	点	diǎn	v.	заказывать (в меню); указывать	to order; point at
 337	2	懂	dǒng	v.	понимать	to understand
 338	2	动	dòng	v.	двигаться, трогать	to move
 339	2	饭馆	fànguǎn	n.	ресторан, кафе	restaurant
@@ -353,7 +167,6 @@
 353	2	黑色	hēisè	n.	чёрный цвет	black; the color black
 354	2	红茶	hóngchá	n.	чёрный (красный) чай	black tea
 355	2	红色	hóngsè	n.	красный цвет	red; the color red
-356	2	后面	hòumiàn	n.	позади, сзади	behind; back
 357	2	花	huā	v.	тратить, расходовать	to spend
 358	2	花	huā	n.	цветок	flower
 359	2	画	huà	v. / n.	рисовать; картина	to draw; picture
@@ -367,7 +180,6 @@
 367	2	教	jiāo	v.	преподавать, учить	to teach
 368	2	教室	jiàoshì	n.	аудитория, класс	classroom
 369	2	介绍	jièshào	v.	представлять, знакомить	to introduce
-370	2	进	jìn	v.	входить	to enter
 371	2	近	jìn	adj.	близкий, близко	near
 372	2	进来	jìnlái	v.	входить (сюда)	to come in
 373	2	进去	jìnqù	v.	входить (туда)	to go in
@@ -387,7 +199,6 @@
 387	2	篮球	lánqiú	n.	баскетбол	basketball
 388	2	累	lèi	adj. / v.	усталый, устать	tired
 389	2	离	lí	v.	отстоять от, покидать	to be away from; be separated from
-390	2	里面	lǐmiàn	n.	внутри	inside
 391	2	楼	lóu	n.	здание, этаж	floor; story of a building
 392	2	路	lù	n.	дорога, путь, маршрут	road; route
 393	2	路上	lùshang	n.	по дороге, в пути	on the road; on the way
@@ -406,17 +217,14 @@
 406	2	那么	nàme	pron. / conj.	так, в таком случае	so; then; in that case
 407	2	那样	nàyàng	pron.	такой, так	that way; like that
 408	2	奶茶	nǎichá	n.	чай с молоком	milk tea
-409	2	奶奶	nǎinai	n.	бабушка (по отцу)	paternal grandmother
 410	2	男孩儿	nánháir	n.	мальчик	boy
 411	2	鸟	niǎo	n.	птица	bird
 412	2	女孩儿	nǚháir	n.	девочка	girl
-413	2	旁边	pángbiān	n.	рядом, возле	beside; next to
 414	2	跑	pǎo	v.	бежать	to run
 415	2	跑步	pǎobù	v.	бегать, пробежка	to run; jog
 416	2	票	piào	n.	билет	ticket
 417	2	妻子	qīzi	n.	жена	wife
 418	2	起来	qǐlái	v.	вставать, подниматься	to get up; rise
-419	2	前面	qiánmiàn	n.	впереди, передняя сторона	front; in front
 420	2	晴	qíng	adj.	ясный, солнечно	sunny
 421	2	球	qiú	n.	мяч, шар	ball
 422	2	让	ràng	v.	позволять, просить, уступать	to let; allow
@@ -426,8 +234,6 @@
 426	2	上面	shàngmiàn	n.	наверху, сверху	on; above; upper side
 427	2	上去	shàngqù	v.	подниматься (туда)	to go up
 428	2	上网	shàngwǎng	v.	выходить в интернет	to go online; use the internet
-429	2	身体	shēntǐ	n.	тело, здоровье	body; health
-430	2	生日	shēngrì	n.	день рождения	birthday
 431	2	时	shí	n.	время, час	time; hour
 432	2	事情	shìqing	n.	дело, обстоятельство	matter; thing
 433	2	手	shǒu	n.	рука, кисть	hand
@@ -456,7 +262,6 @@
 456	2	洗	xǐ	v.	мыть, стирать	to wash
 457	2	洗手间	xǐshǒujiān	n.	туалет, уборная	restroom; washroom
 458	2	下来	xiàlái	v.	спускаться (сюда)	to come down
-459	2	下面	xiàmiàn	n.	внизу, ниже	below; underneath
 460	2	下去	xiàqù	v.	спускаться (туда); продолжать	to go down
 461	2	小孩儿	xiǎoháir	n.	ребёнок	child
 462	2	小时候	xiǎoshíhou	n.	в детстве	childhood
@@ -467,7 +272,6 @@
 467	2	眼睛	yǎnjing	n.	глаза	eyes
 468	2	药	yào	n.	лекарство	medicine
 469	2	药店	yàodiàn	n.	аптека	pharmacy; drugstore
-470	2	爷爷	yéye	n.	дедушка (по отцу)	paternal grandfather
 471	2	一会儿	yíhuìr	num.-mw.	немного времени, минутка	a while; a moment
 472	2	已经	yǐjīng	adv.	уже	already
 473	2	一起	yìqǐ	adv.	вместе	together
@@ -515,7 +319,6 @@
 515	3	饱	bǎo	adj.	сытый, наесться	full; not hungry
 516	3	报纸	bàozhǐ	n.	газета	newspaper
 517	3	北	běi	n.	север	north
-518	3	北方	běifāng	n.	север, северный регион	the north; northern region
 519	3	被	bèi	prep.	предлог пассивного залога (кем-л.)	passive marker; by
 520	3	笔记	bǐjì	n.	записи, конспект	notes
 521	3	比较	bǐjiào	v. / prep. / adv.	сравнительно, довольно; сравнивать	to compare; relatively
@@ -531,7 +334,6 @@
 531	3	别的	biéde	pron.	другой, иной	other; another
 532	3	别人	biérén	pron.	другие люди, чужие	other people; others
 533	3	宾馆	bīnguǎn	n.	гостиница, отель	hotel; guesthouse
-534	3	冰	bīng	n.	лёд	ice
 535	3	冰激凌	bīngjīlíng	n.	мороженое	ice cream
 536	3	冰箱	bīngxiāng	n.	холодильник	refrigerator
 537	3	病人	bìngrén	n.	больной, пациент	patient; sick person
@@ -566,7 +368,6 @@
 566	3	除了	chúle	prep.	кроме, за исключением	except; besides
 567	3	船	chuán	n.	лодка, корабль	boat; ship
 568	3	春天	chūntiān	n.	весна	spring
-569	3	词典	cídiǎn	n.	словарь	dictionary
 570	3	聪明	cōngmíng	adj.	умный, сообразительный	smart; clever
 571	3	打扫	dǎsǎo	v.	убирать, подметать	to clean; sweep
 572	3	打算	dǎsuàn	v. / n.	планировать; план	to plan; plan
@@ -680,7 +481,6 @@
 680	3	换	huàn	v.	менять, обменивать	to change; exchange
 681	3	黄色	huángsè	n.	жёлтый цвет	yellow; the color yellow
 682	3	回答	huídá	v.	отвечать, ответ	to answer; reply
-683	3	会	huì	n.	собрание, встреча, ассоциация	meeting; association
 684	3	会议	huìyì	n.	собрание, конференция	meeting; conference
 685	3	或	huò	conj.	или	or
 686	3	或者	huòzhě	conj.	или, либо	or; alternatively
@@ -732,7 +532,6 @@
 732	3	渴	kě	adj.	испытывать жажду	thirsty
 733	3	可爱	kě’ài	adj.	милый, очаровательный	cute; lovely
 734	3	可是	kěshì	conj.	но, однако	but; however
-735	3	刻	kè	mw.	четверть часа; миг; вырезать	quarter hour; moment
 736	3	课本	kèběn	n.	учебник	textbook
 737	3	客人	kèrén	n.	гость, клиент	guest; customer
 738	3	课文	kèwén	n.	текст урока	text; lesson text
@@ -749,7 +548,6 @@
 749	3	历史	lìshǐ	n.	история	history
 750	3	脸	liǎn	n.	лицо	face
 751	3	练	liàn	v.	тренироваться, практиковать	to practice
-752	3	练习	liànxí	v. / n.	упражнение, практиковаться	to practice; exercise
 753	3	凉快	liángkuai	adj.	прохладный, свежесть	cool; pleasantly cool
 754	3	辆	liàng	mw.	сч. слово для автомобилей и транспорта	measure word for vehicles
 755	3	聊	liáo	v.	беседовать, болтать	to chat
@@ -772,7 +570,6 @@
 772	3	名单	míngdān	n.	список имён	name list
 773	3	名人	míngrén	n.	знаменитость	famous person
 774	3	南	nán	n.	юг	south
-775	3	难	nán	adj.	трудный, сложный	difficult; hard
 776	3	南方	nánfāng	n.	юг, южный регион	the south; southern region
 777	3	难过	nánguò	adj.	грустный, расстроенный	sad; upset
 778	3	难看	nánkàn	adj.	некрасивый	ugly; unpleasant to look at
@@ -903,7 +700,6 @@
 903	3	新年	xīnnián	n.	Новый год	New Year
 904	3	新闻	xīnwén	n.	новости	news
 905	3	新鲜	xīnxiān	adj.	свежий	fresh
-906	3	信	xìn	v. / n.	письмо; верить	to believe; letter
 907	3	信用卡	xìnyòngkǎ	n.	кредитная карта	credit card
 908	3	行	xíng	v. / adj.	годится, ладно; ряд	to be okay; work; capable
 909	3	行李	xíngli	n.	багаж	luggage; baggage
@@ -924,7 +720,6 @@
 924	3	一块儿	yíkuàir	n. / adv.	вместе	together
 925	3	一样	yíyàng	adj.	одинаковый, такой же	same; alike
 926	3	以后	yǐhòu	n.	после, в будущем	after; later
-927	3	以前	yǐqián	n.	раньше, до	before; formerly
 928	3	以上	yǐshàng	n.	вышеуказанное, свыше	above; more than
 929	3	以外	yǐwài	n.	кроме, за пределами	outside; beyond
 930	3	以为	yǐwéi	v.	ошибочно полагать	to mistakenly think; suppose
@@ -933,7 +728,6 @@
 933	3	一边	yìbiān	adv.	одновременно; одна сторона	while; at the same time
 934	3	一直	yìzhí	adv.	всё время, прямо	continuously; all along
 935	3	音乐	yīnyuè	n.	музыка	music
-936	3	银行	yínháng	n.	банк	bank
 937	3	银行卡	yínhángkǎ	n.	банковская карта	bank card
 938	3	饮料	yǐnliào	n.	напиток	beverage; drink
 939	3	应该	yīnggāi	v.	следует, должен	should; ought to
@@ -964,7 +758,6 @@
 964	3	怎么办	zěnme bàn	phr.	что делать, как поступить	what to do; how to handle it
 965	3	怎样	zěnyàng	pron.	как, какой	how; what kind
 966	3	站	zhàn	v.	стоять, вставать	to stand
-967	3	张	zhāng	v. / mw.	сч. слово для плоских предметов; открывать	to open; measure word for flat objects
 968	3	长	zhǎng	v. / suffix	расти, вырастать; глава, руководитель	to grow; head/chief suffix
 969	3	着急	zháojí	adj.	волноваться, спешить	anxious; worried
 970	3	照	zhào	v.	светить, фотографировать; согласно	according to; to shine; take a photo
@@ -1325,7 +1118,6 @@
 1325	4	及时	jíshí	adj. / adv.	своевременный, вовремя	timely; in time
 1326	4	即使	jíshǐ	conj.	даже если	even if; even though
 1327	4	既	jì	adv. / conj.	как... так и..., раз уж	both...and; already
-1328	4	寄	jì	v.	отправлять по почте	to mail; send
 1329	4	计划	jìhuà	n. / v.	план; планировать	plan; to plan
 1330	4	既然	jìrán	conj.	раз уж, поскольку	since; now that
 1331	4	技术	jìshù	n.	технология, техника	technology; technique
@@ -1429,7 +1221,6 @@
 1429	4	可惜	kěxī	adj.	жаль, к сожалению	unfortunately; a pity
 1430	4	克	kè	mw.	грамм	gram
 1431	4	课程	kèchéng	n.	учебный курс, предмет	course; curriculum
-1432	4	客气	kèqi	adj. / v.	вежливый, церемонный	polite; courteous
 1433	4	课堂	kètáng	n.	урок, аудитория	classroom; class
 1434	4	客厅	kètīng	n.	гостиная	living room
 1435	4	肯定	kěndìng	v. / adj. / adv.	утверждать; наверняка, точно	to affirm; certain; definitely
@@ -1470,7 +1261,6 @@
 1470	4	联系	liánxì	v.	связываться, контакт	to contact; connection
 1471	4	凉	liáng	adj.	прохладный, остывший	cool; chilly
 1472	4	量	liáng	v.	измерять; количество	to measure
-1473	4	两	liǎng	mw.	счётное слово для пар и групп	measure word for pairs/groups
 1474	4	亮	liàng	adj. / v.	светлый, яркий; светиться	bright; to light up
 1475	4	列	liè	v. / mw.	ряд, список; сч. слово для поездов	to list; row; column
 1476	4	零下	líng xià	phr.	ниже нуля (о температуре)	below zero
@@ -1592,7 +1382,6 @@
 1592	4	球迷	qiúmí	n.	болельщик, фанат	sports fan
 1593	4	区	qū	n.	район, зона	district; area
 1594	4	区别	qūbié	v. / n.	различие, отличать	to distinguish; difference
-1595	4	取	qǔ	v.	брать, получать, забирать	to take; get
 1596	4	取得	qǔdé	v.	добиться, получить	to obtain; achieve
 1597	4	取消	qǔxiāo	v.	отменять	to cancel
 1598	4	全	quán	adj. / adv.	весь, полный	whole; all
@@ -1659,7 +1448,6 @@
 1659	4	时间表	shíjiānbiǎo	n.	расписание, график	timetable; schedule
 1660	4	实际上	shíjìshàng	adv.	на самом деле, фактически	actually; in fact
 1661	4	食品	shípǐn	n.	продукты питания	food product
-1662	4	食堂	shítáng	n.	столовая	cafeteria; dining hall
 1663	4	食物	shíwù	n.	пища, еда	food
 1664	4	实在	shízài	adj. / adv.	действительно, честный	real; truly; indeed
 1665	4	十字路口	shízì lùkǒu	phr.	перекрёсток	intersection; crossroads
@@ -1998,6 +1786,215 @@
 1998	4	作文	zuòwén	v. / n.	сочинение, эссе	composition; essay
 1999	4	作用	zuòyòng	n.	роль, действие, эффект	function; effect; role
 2000	4	作者	zuòzhě	n.	автор	author
+1	5	爱	ài	v.	любить; любовь	to love
+2	5	八	bā	num.	восемь	eight
+3	5	爸爸	bàba	n.	папа, отец	dad; father
+7	5	半	bàn	num.	половина	half
+9	5	杯子	bēizi	n.	чашка, стакан	cup; glass
+10	5	本	běn	mw.	сч. слово для книг и тетрадей; корень	measure word for books
+13	5	不	bù	adv.	не, нет	not; no
+14	5	不客气	bú kèqi	phr.	не за что, пожалуйста	you're welcome
+16	5	菜	cài	n.	блюдо, овощи	dish; vegetable
+17	5	茶	chá	n.	чай	tea
+21	5	吃	chī	v.	есть, кушать	to eat
+25	5	大	dà	adj.	большой	big
+27	5	大学	dàxué	n.	университет	university
+30	5	的	de	part.	притяжательная частица	possessive / modifying particle
+31	5	第	dì	prefix	префикс порядковых числительных	ordinal prefix
+32	5	弟弟	dìdi	n.	младший брат	younger brother
+33	5	点	diǎn	mw.	час (времени); точка; заказывать (в меню)	o'clock; point; to order
+36	5	电脑	diànnǎo	n.	компьютер	computer
+37	5	电视	diànshì	n.	телевизор, телевидение	television
+38	5	电影	diànyǐng	n.	фильм, кино	movie; film
+40	5	东西	dōngxi	n.	вещь, предмет	thing; object
+41	5	都	dōu	adv.	все, оба	all; both
+42	5	读	dú	v.	читать (вслух)	to read
+44	5	对	duì	adj. / prep.	правильный; по отношению к	correct; toward / to
+45	5	对不起	duìbuqǐ	v.	извините, простите	sorry
+46	5	多	duō	adj. / v. / pron.	много; насколько	many; much; how many / much
+47	5	多少	duōshao	pron.	сколько	how many; how much
+48	5	儿子	érzi	n.	сын	son
+49	5	二	èr	num.	два	two
+50	5	饭	fàn	n.	еда, варёный рис	rice; meal
+55	5	分	fēn	mw.	минута; делить; балл	minute
+59	5	哥哥	gēge	n.	старший брат	older brother
+60	5	个	gè	mw.	универсальное счётное слово	general measure word
+63	5	工作	gōngzuò	v. / n.	работа; работать	to work; work / job
+64	5	狗	gǒu	n.	собака	dog
+69	5	汉语	Hànyǔ	n.	китайский язык	Chinese language
+70	5	汉字	Hànzì	n.	китайский иероглиф	Chinese character
+71	5	好	hǎo	adj.	хороший, хорошо	good
+72	5	好吃	hǎochī	adj.	вкусный	delicious; tasty
+76	5	号	hào	n. / mw.	номер, число месяца	number; day of the month
+77	5	喝	hē	v.	пить	to drink
+78	5	和	hé	prep. / conj.	и, с	and; with
+79	5	很	hěn	adv.	очень	very
+81	5	回	huí	v.	возвращаться; раз	to return; go back
+82	5	会	huì	v.	уметь, мочь; собрание, встреча	can; know how to; meeting
+85	5	几	jǐ	pron. / num.	сколько, несколько	how many; a few
+86	5	家	jiā	n. / mw.	дом, семья; сч. слово для заведений	home; family; measure word for businesses
+91	5	叫	jiào	v.	звать, называться	to be called; call
+92	5	姐姐	jiějie	n.	старшая сестра	older sister
+93	5	今年	jīnnián	n.	этот год	this year
+94	5	今天	jīntiān	n.	сегодня	today
+95	5	九	jiǔ	num.	девять	nine
+99	5	看	kàn	v.	смотреть, читать	to look at; watch; read
+103	5	课	kè	n.	урок, занятие	class; lesson
+104	5	口	kǒu	n. / mw.	рот; сч. слово для членов семьи	mouth; measure word for people
+105	5	块	kuài	mw.	юань (разг.); кусок	measure word for pieces or money
+106	5	来	lái	v.	приходить, приезжать	to come
+107	5	老师	lǎoshī	n.	учитель, преподаватель	teacher
+108	5	了	le	part.	частица завершённости или перемены	particle marking completion or change
+109	5	冷	lěng	adj.	холодный, холодно	cold
+110	5	里	lǐ	n.	внутри, в	inside; in
+111	5	两	liǎng	num.	два (перед счётным словом); лян (50 г)	two; tael (50g)
+113	5	六	liù	num.	шесть	six
+114	5	妈妈	māma	n.	мама	mom; mother
+115	5	吗	ma	part.	вопросительная частица	question particle
+116	5	买	mǎi	v.	покупать	to buy
+118	5	忙	máng	adj. / v.	занятой	busy; to be busy
+119	5	猫	māo	n.	кошка	cat
+120	5	没关系	méi guānxi	phr.	ничего страшного	it's okay; never mind
+122	5	没有	méiyǒu	v. / adv.	нет, не иметь	to not have; there is not
+123	5	妹妹	mèimei	n.	младшая сестра	younger sister
+125	5	米饭	mǐfàn	n.	варёный рис	cooked rice
+128	5	明年	míngnián	n.	следующий год	next year
+129	5	明天	míngtiān	n.	завтра	tomorrow
+130	5	名字	míngzi	n.	имя, название	name
+131	5	哪	nǎ	pron.	какой, который	which
+132	5	哪个	nǎge	pron.	какой именно	which one
+133	5	哪里	nǎlǐ	pron.	где, куда	where
+134	5	哪儿	nǎr	pron.	где, куда	where
+135	5	哪些	nǎxiē	pron.	какие	which ones
+136	5	那	nà	pron.	тот, тогда	that; then
+138	5	那个	nàge	pron.	тот	that one
+140	5	那儿	nàr	pron.	там, туда	there
+141	5	那些	nàxiē	pron.	те	those
+144	5	呢	ne	part.	частица встречного вопроса / длительности	question / continuation particle
+145	5	能	néng	v.	мочь, быть в состоянии	can; be able to
+146	5	你	nǐ	pron.	ты	you
+147	5	你好	nǐ hǎo	phr.	здравствуйте, привет	hello
+148	5	你们	nǐmen	pron.	вы	you (plural)
+149	5	年	nián	n. / mw.	год	year
+150	5	您	nín	pron.	Вы (вежливо)	you (polite)
+153	5	女儿	nǚ’ér	n.	дочь	daughter
+156	5	朋友	péngyou	n.	друг	friend
+160	5	七	qī	num.	семь	seven
+163	5	前	qián	n.	перед, прежний	front; before
+164	5	钱	qián	n.	деньги	money
+165	5	请	qǐng	v.	пожалуйста; приглашать	please; to invite
+166	5	请问	qǐngwèn	v.	подскажите, пожалуйста	may I ask...
+167	5	去	qù	v.	идти, ехать (туда)	to go
+169	5	热	rè	adj.	горячий, жарко	hot
+170	5	人	rén	n.	человек, люди	person; people
+172	5	日	rì	mw.	день, число, солнце	day; date
+173	5	三	sān	num.	три	three
+174	5	商店	shāngdiàn	n.	магазин	store; shop
+175	5	上	shàng	n. / v.	верх, на; подниматься	up; above; to go up
+178	5	上午	shàngwǔ	n.	первая половина дня, утро	morning
+180	5	少	shǎo	adj. / v.	мало, немного	few; little
+181	5	谁	shéi/shuí	pron.	кто	who
+182	5	什么	shénme	pron.	что, какой	what
+184	5	十	shí	num.	десять	ten
+185	5	时候	shíhou	n.	время, момент	time; moment
+188	5	是	shì	v.	быть, являться	to be
+190	5	书	shū	n.	книга	book
+191	5	书店	shūdiàn	n.	книжный магазин	bookstore
+192	5	水	shuǐ	n.	вода	water
+193	5	水果	shuǐguǒ	n.	фрукты	fruit
+195	5	睡觉	shuìjiào	v.	спать, ложиться спать	to sleep
+196	5	说	shuō	v.	говорить, сказать	to speak; say
+198	5	四	sì	num.	четыре	four
+199	5	岁	suì	mw.	год (о возрасте)	years old
+200	5	他	tā	pron.	он	he; him
+201	5	它	tā	pron.	оно (о предметах и животных)	it
+202	5	她	tā	pron.	она	she; her
+203	5	他们	tāmen	pron.	они	they; them (male / mixed group)
+204	5	它们	tāmen	pron.	они (неодуш./животные)	they; them (things / animals)
+205	5	她们	tāmen	pron.	они (жен.)	they; them (female group)
+206	5	太	tài	adv.	слишком, очень	too; very
+207	5	天	tiān	n. / mw.	день, небо	day
+208	5	天气	tiānqì	n.	погода	weather
+211	5	同学	tóngxué	n.	одноклассник, сокурсник	classmate
+218	5	喂	wèi	interj.	алло; эй	hello (on the phone)
+219	5	问	wèn	v.	спрашивать	to ask
+221	5	我	wǒ	pron.	я	I; me
+222	5	我们	wǒmen	pron.	мы	we; us
+223	5	五	wǔ	num.	пять	five
+224	5	午饭	wǔfàn	n.	обед	lunch
+225	5	喜欢	xǐhuan	v.	нравиться, любить	to like
+226	5	下	xià	n. / v. / mw.	низ, под; спускаться; раз	down; below; to go down; time (of an action)
+227	5	下雨	xià yǔ	v. phr.	идёт дождь	to rain
+230	5	下午	xiàwǔ	n.	после полудня, день	afternoon
+232	5	现在	xiànzài	n.	сейчас	now
+233	5	想	xiǎng	v.	хотеть, думать, скучать	to want; think
+234	5	小	xiǎo	adj. / prefix	маленький	small; little
+237	5	小学	xiǎoxué	n.	начальная школа	primary school
+239	5	些	xiē	mw.	несколько, немного	some; a few
+240	5	写	xiě	v.	писать	to write
+241	5	谢谢	xièxie	v.	спасибо	thank you; to thank
+243	5	星期	xīngqī	n.	неделя	week
+244	5	星期日	xīngqīrì	n.	воскресенье	Sunday
+245	5	星期天	xīngqītiān	n.	воскресенье	Sunday
+247	5	学	xué	v.	учить, учиться	to learn; study
+248	5	学生	xuéshēng	n.	ученик, студент	student
+249	5	学习	xuéxí	v.	учиться, изучать	to study; learn
+250	5	学校	xuéxiào	n.	школа, учебное заведение	school
+253	5	也	yě	adv.	тоже, также	also; too
+254	5	一	yī	num.	один	one
+256	5	医生	yīshēng	n.	врач, доктор	doctor
+257	5	医院	yīyuàn	n.	больница	hospital
+260	5	椅子	yǐzi	n.	стул	chair
+262	5	一些	yìxiē	num.-mw.	несколько, некоторые	some; a few
+263	5	有	yǒu	v.	иметь, есть	to have; there is / are
+267	5	雨	yǔ	n.	дождь	rain
+268	5	元	yuán	mw.	юань (денежная единица)	yuan (Chinese currency)
+269	5	月	yuè	n.	месяц, луна	month
+271	5	在	zài	v. / prep. / adv.	находиться в; в процессе	to be at; at / in; in the process of
+272	5	再见	zàijiàn	v.	до свидания	goodbye
+276	5	怎么	zěnme	pron.	как, каким образом	how
+277	5	怎么样	zěnmeyàng	pron.	как насчёт, каков	how about; what do you think
+279	5	这	zhè	pron.	этот	this
+281	5	这个	zhège	pron.	этот	this one
+283	5	这儿	zhèr	pron.	здесь, тут	here
+284	5	这些	zhèxiē	pron.	эти	these
+289	5	中国	Zhōngguó	n.	Китай	China
+290	5	中文	Zhōngwén	n.	китайский язык	Chinese language
+291	5	中午	zhōngwǔ	n.	полдень	noon
+292	5	中学	zhōngxué	n.	средняя школа	middle school
+294	5	住	zhù	v.	жить, проживать	to live; reside
+295	5	桌子	zhuōzi	n.	стол	table; desk
+296	5	字	zì	n.	иероглиф, буква	Chinese character
+297	5	昨天	zuótiān	n.	вчера	yesterday
+298	5	坐	zuò	v.	сидеть, ехать на	to sit
+299	5	做	zuò	v.	делать, готовить	to do; make
+300	5	做饭	zuò fàn	v. phr.	готовить еду	to cook
+308	5	本子	běnzi	n.	тетрадь, блокнот	notebook
+322	5	词	cí	n.	слово	word
+356	5	后面	hòumiàn	n.	позади, сзади	behind; back
+370	5	进	jìn	v.	входить	to enter
+390	5	里面	lǐmiàn	n.	внутри	inside
+409	5	奶奶	nǎinai	n.	бабушка (по отцу)	paternal grandmother
+413	5	旁边	pángbiān	n.	рядом, возле	beside; next to
+419	5	前面	qiánmiàn	n.	впереди, передняя сторона	front; in front
+429	5	身体	shēntǐ	n.	тело, здоровье	body; health
+430	5	生日	shēngrì	n.	день рождения	birthday
+459	5	下面	xiàmiàn	n.	внизу, ниже	below; underneath
+470	5	爷爷	yéye	n.	дедушка (по отцу)	paternal grandfather
+518	5	北方	běifāng	n.	север, северный регион	the north; northern region
+534	5	冰	bīng	n.	лёд	ice
+569	5	词典	cídiǎn	n.	словарь	dictionary
+735	5	刻	kè	mw.	четверть часа; миг; вырезать	quarter hour; moment
+752	5	练习	liànxí	v. / n.	упражнение, практиковаться	to practice; exercise
+775	5	难	nán	adj.	трудный, сложный	difficult; hard
+906	5	信	xìn	v. / n.	письмо; верить	to believe; letter
+927	5	以前	yǐqián	n.	раньше, до	before; formerly
+936	5	银行	yínháng	n.	банк	bank
+967	5	张	zhāng	v. / mw.	сч. слово для плоских предметов; открывать	to open; measure word for flat objects
+1328	5	寄	jì	v.	отправлять по почте	to mail; send
+1432	5	客气	kèqi	adj. / v.	вежливый, церемонный	polite; courteous
+1595	5	取	qǔ	v.	брать, получать, забирать	to take; get
+1662	5	食堂	shítáng	n.	столовая	cafeteria; dining hall
 2001	5	王	Wáng	n.	Ван (распространённая китайская фамилия)	surname Wang; king
 2002	5	俄语	éyǔ	n.	русский язык (устный и учебный предмет)	Russian language
 2003	5	俄文	éwén	n.	русский язык (письменный), русский текст	Russian (written)
@@ -2073,3 +2070,16 @@
 2073	5	太好了	tài hǎole	phr.	отлично!, прекрасно!, замечательно!	great!; wonderful!
 2074	5	家里	jiālǐ	n.	дома, в доме	at home; inside the house
 2075	5	法国菜	Fǎguócài	n.	французская кухня, французские блюда	French food
+2076	5	俄罗斯人	Éluósīrén	n.	россиянин, русский	Russian person
+2077	5	日文	Rìwén	n.	японский язык (письменный)	Japanese (written)
+2078	5	哪国人	nǎ guórén	phr.	из какой страны?, кто по национальности?	what nationality
+2079	5	汉俄词典	Hàn-É cídiǎn	n.	китайско-русский словарь	Chinese-Russian dictionary
+2080	5	汉英词典	Hàn-Yīng cídiǎn	n.	китайско-английский словарь	Chinese-English dictionary
+2081	5	您好	nín hǎo	int.	здравствуйте (вежл.)	hello (polite)
+2082	5	请进	qǐng jìn	phr.	пожалуйста, входите	please come in
+2083	5	明天见	míngtiān jiàn	phr.	до завтра	see you tomorrow
+2084	5	没	méi	adv.	не (отрицание действий/有)	not
+2085	5	不太	bú tài	adv.	не слишком, не очень	not very; not too
+2086	5	星期四	xīngqīsì	n.	четверг	Thursday
+2087	5	回国	huí guó	v.	возвращаться на родину	return to one's country
+2088	5	杯	bēi	m.	чашка, стакан (сч. слово)	cup (measure word)

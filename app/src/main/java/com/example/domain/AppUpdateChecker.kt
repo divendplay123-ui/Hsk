@@ -56,6 +56,8 @@ object AppUpdateChecker {
     private const val CONNECT_TIMEOUT_MS = 10_000
     private const val READ_TIMEOUT_MS = 12_000
     private const val TOTAL_CHECK_TIMEOUT_MS = 22_000L
+    // Grace window so committing an APK minutes after compiling it never triggers a false update
+    private const val COMMIT_TIME_GRACE_MS = 15 * 60_000L
 
     private val ALLOWED_GITHUB_HOSTS = setOf(
         "github.com",
@@ -85,60 +87,27 @@ object AppUpdateChecker {
             val cacheBust = System.currentTimeMillis()
             var anySuccess = false
 
-            // 1. Primary fast check: version.json (no GitHub API rate limit, cache-busted)
+            // 1. Primary authoritative check: version.json (no GitHub API rate limit, cache-busted).
+            //    When version.json is reachable and valid, trust its version comparison directly so
+            //    already-updated installs never get stuck in a false-positive update loop due to
+            //    APK re-signing or build-vs-commit timestamp differences.
             val manifestResponse = fetchUrlText("$VERSION_MANIFEST_URL?t=$cacheBust")
             val manifestInfo = manifestResponse.body?.let { parseVersionJson(it) }
             if (manifestInfo != null) {
-                anySuccess = true
-                if (isNewerVersion(
+                return@withTimeoutOrNull if (isNewerVersion(
                         remoteVersionCode = manifestInfo.versionCode,
                         remoteVersionName = manifestInfo.versionName,
                         currentVersionCode = currentVersionCode,
                         currentVersionName = currentVersionName
                     )
                 ) {
-                    return@withTimeoutOrNull UpdateCheckResult.UpdateAvailable(manifestInfo)
+                    UpdateCheckResult.UpdateAvailable(manifestInfo)
+                } else {
+                    UpdateCheckResult.UpToDate
                 }
             }
 
-            // 2. Automatic APK blob SHA check: detects any newly pushed apk/Hanzi-HSK.apk
-            //    even if version.json / versionCode was not manually incremented.
-            val localApkSha = installedApkPath
-                ?.takeIf { it.isNotBlank() }
-                ?.let { computeGitBlobSha1(File(it)) }
-
-            val contentsResponse = fetchUrlText(GITHUB_APK_CONTENTS_API)
-            val remoteBlob = contentsResponse.body?.let { parseApkContentsJson(it) }
-            if (remoteBlob != null) {
-                anySuccess = true
-                if (localApkSha != null && remoteBlob.sha.equals(localApkSha, ignoreCase = true)) {
-                    // Installed APK is byte-for-byte identical to the APK currently on GitHub
-                    return@withTimeoutOrNull UpdateCheckResult.UpToDate
-                }
-                if (localApkSha != null && !remoteBlob.sha.equals(localApkSha, ignoreCase = true)) {
-                    val commitResp = fetchUrlText(GITHUB_APK_COMMITS_API)
-                    val latestCommit = commitResp.body?.let { parseLatestCommitJson(it) }
-                    val isNewerByCommitTime = latestCommit != null &&
-                        (buildTimestampMs <= 0L || latestCommit.commitTimeMs > buildTimestampMs)
-                    if (isNewerByCommitTime && latestCommit != null) {
-                        val label = manifestInfo?.versionName
-                            ?.takeIf { it.isNotBlank() && it != currentVersionName }
-                            ?: "${currentVersionName} (${latestCommit.shortSha})"
-                        return@withTimeoutOrNull UpdateCheckResult.UpdateAvailable(
-                            AppUpdateInfo(
-                                versionCode = maxOf(currentVersionCode + 1, manifestInfo?.versionCode ?: 0),
-                                versionName = label,
-                                downloadUrl = remoteBlob.downloadUrl,
-                                changelog = latestCommit.message.ifBlank {
-                                    manifestInfo?.changelog.orEmpty()
-                                }
-                            )
-                        )
-                    }
-                }
-            }
-
-            // 3. Fallback: GitHub Releases API (if the user publishes a Release tag)
+            // 2. Fallback when version.json is unreachable: GitHub Releases API
             val releaseResponse = fetchUrlText(GITHUB_LATEST_RELEASE_API)
             val releaseInfo = releaseResponse.body?.let { parseGithubReleaseJson(it) }
             if (releaseInfo != null) {
@@ -151,6 +120,37 @@ object AppUpdateChecker {
                     )
                 ) {
                     return@withTimeoutOrNull UpdateCheckResult.UpdateAvailable(releaseInfo)
+                }
+            }
+
+            // 3. Fallback when version.json is unreachable: APK blob SHA + commit timestamp
+            val localApkSha = installedApkPath
+                ?.takeIf { it.isNotBlank() }
+                ?.let { computeGitBlobSha1(File(it)) }
+
+            val contentsResponse = fetchUrlText(GITHUB_APK_CONTENTS_API)
+            val remoteBlob = contentsResponse.body?.let { parseApkContentsJson(it) }
+            if (remoteBlob != null) {
+                anySuccess = true
+                if (localApkSha != null && remoteBlob.sha.equals(localApkSha, ignoreCase = true)) {
+                    return@withTimeoutOrNull UpdateCheckResult.UpToDate
+                }
+                if (localApkSha != null && !remoteBlob.sha.equals(localApkSha, ignoreCase = true)) {
+                    val commitResp = fetchUrlText(GITHUB_APK_COMMITS_API)
+                    val latestCommit = commitResp.body?.let { parseLatestCommitJson(it) }
+                    val isNewerByCommitTime = latestCommit != null &&
+                        buildTimestampMs > 0L &&
+                        latestCommit.commitTimeMs > buildTimestampMs + COMMIT_TIME_GRACE_MS
+                    if (isNewerByCommitTime && latestCommit != null) {
+                        return@withTimeoutOrNull UpdateCheckResult.UpdateAvailable(
+                            AppUpdateInfo(
+                                versionCode = currentVersionCode + 1,
+                                versionName = "$currentVersionName (${latestCommit.shortSha})",
+                                downloadUrl = remoteBlob.downloadUrl,
+                                changelog = latestCommit.message
+                            )
+                        )
+                    }
                 }
             }
 

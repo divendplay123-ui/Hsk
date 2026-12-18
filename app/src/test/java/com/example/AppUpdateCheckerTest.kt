@@ -125,7 +125,8 @@ class AppUpdateCheckerTest {
     @Test
     fun versionComparisonHandlesCodesAndSemver() {
         assertTrue(AppUpdateChecker.isNewerVersion(3, "1.2", 2, "1.1"))
-        assertTrue(AppUpdateChecker.isNewerVersion(5, "1.3.0", 4, "1.2.1"))
+        assertTrue(AppUpdateChecker.isNewerVersion(6, "1.3.1", 5, "1.3.0"))
+        assertFalse(AppUpdateChecker.isNewerVersion(6, "1.3.1", 6, "1.3.1"))
         assertFalse(AppUpdateChecker.isNewerVersion(2, "1.1", 2, "1.1"))
         assertFalse(AppUpdateChecker.isNewerVersion(1, "1.0", 2, "1.1"))
         assertTrue(AppUpdateChecker.isNewerVersion(0, "1.2.0", 2, "1.1"))

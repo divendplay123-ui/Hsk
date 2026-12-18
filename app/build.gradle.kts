@@ -16,8 +16,8 @@ android {
     applicationId = "com.aistudio.hanzihsk.qxwmpk"
     minSdk = 24
     targetSdk = 36
-    versionCode = 5
-    versionName = "1.3.0"
+    versionCode = 6
+    versionName = "1.3.1"
     buildConfigField("long", "BUILD_TIMESTAMP_MS", "${System.currentTimeMillis()}L")
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

@@ -1,0 +1,13 @@
+{
+  "name": "hanzi-hsk",
+  "version": "1.2.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node web-preview/server.mjs",
+    "start": "node web-preview/server.mjs",
+    "build": "node web-preview/verify.mjs",
+    "lint": "node --check web-preview/catalog.mjs && node --check web-preview/server.mjs && node --check web-preview/verify.mjs",
+    "test": "node --test web-preview/catalog.test.mjs"
+  }
+}

@@ -12,9 +12,9 @@
 
 <br />
 
-[![Скачать Hanzi-HSK.apk](https://img.shields.io/badge/Скачать_последний_APK-Установить_Hanzi--HSK-317C5E?style=for-the-badge&logo=android&logoColor=white)](https://github.com/divendplay123-ui/Hsk/releases/latest/download/Hanzi-HSK.apk)
+[![Скачать Hanzi-HSK.apk](https://img.shields.io/badge/Скачать_APK_(19_МБ)-Установить_Hanzi--HSK-317C5E?style=for-the-badge&logo=android&logoColor=white)](https://raw.githubusercontent.com/divendplay123-ui/Hsk/main/apk/Hanzi-HSK.apk)
 
-<sub>Прямая ссылка на последнюю версию: <a href="https://github.com/divendplay123-ui/Hsk/releases/latest/download/Hanzi-HSK.apk"><code>Скачать Hanzi-HSK.apk</code></a> · <a href="https://github.com/divendplay123-ui/Hsk/releases/latest">Все файлы релиза на GitHub</a></sub>
+<sub>Прямая ссылка для телефона и ПК: <a href="https://raw.githubusercontent.com/divendplay123-ui/Hsk/main/apk/Hanzi-HSK.apk"><code>Скачать Hanzi-HSK.apk</code></a> · <a href="https://github.com/divendplay123-ui/Hsk/releases/latest">Все файлы релиза на GitHub</a></sub>
 
 </div>
 

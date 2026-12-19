@@ -152,6 +152,27 @@ object StudyTechniquesEngine {
                 variants.add(neutral)
             }
         }
+
+        // Neutral-tone words (e.g. "ba", "ma", "de") or untoned custom entries:
+        // generate tones 1..4 on the primary vowel so learners distinguish neutral vs toned forms.
+        if (variants.size < 3) {
+            val untonedVowels = pinyin.indices.mapNotNull { idx ->
+                val entry = charToToneGroup[pinyin[idx]]
+                if (entry != null && entry.second == 0) idx to entry.first else null
+            }
+            val preferredIdx = untonedVowels.firstOrNull { pinyin[it.first] == 'a' }
+                ?: untonedVowels.firstOrNull { pinyin[it.first] == 'o' || pinyin[it.first] == 'e' }
+                ?: untonedVowels.lastOrNull()
+            if (preferredIdx != null) {
+                val (idx, group) = preferredIdx
+                for (altTone in 1..4) {
+                    val mutated = pinyin.substring(0, idx) + group[altTone] + pinyin.substring(idx + 1)
+                    if (mutated != pinyin) {
+                        variants.add(mutated)
+                    }
+                }
+            }
+        }
         return variants.toList()
     }
 

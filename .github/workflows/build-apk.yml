@@ -76,20 +76,46 @@ jobs:
         with:
           gradle-version: 9.3.1
 
-      - name: Build APK
-        run: gradle :app:assembleDebug --no-daemon --stacktrace
+      - name: Run unit tests and build APK
+        run: gradle :app:testDebugUnitTest :app:assembleDebug --no-daemon --stacktrace
 
-      - name: Extract version and prepare APK files
+      - name: Align, sign (V1+V2+V3) and verify APK
         id: meta
         run: |
           VERSION_CODE=$(grep -oP 'versionCode\s*=\s*\K\d+' app/build.gradle.kts)
           VERSION_NAME=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts)
           echo "version_code=${VERSION_CODE}" >> "$GITHUB_OUTPUT"
           echo "version_name=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
+
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          BUILD_TOOLS=$(ls -d "${SDK_ROOT}/build-tools/"* | sort -V | tail -n 1)
+          echo "Using Android build-tools: ${BUILD_TOOLS}"
+
           mkdir -p apk build-release
-          cp app/build/outputs/apk/debug/app-debug.apk apk/Hanzi-HSK.apk
-          cp app/build/outputs/apk/debug/app-debug.apk "build-release/Hanzi-HSK-v${VERSION_NAME}.apk"
-          cp app/build/outputs/apk/debug/app-debug.apk "build-release/Hanzi-HSK.apk"
+          ZIPALIGN_HELP=$("${BUILD_TOOLS}/zipalign" -h 2>&1 || true)
+          if printf '%s\n' "$ZIPALIGN_HELP" | grep -q -- '-P '; then
+            "${BUILD_TOOLS}/zipalign" -P 16 -f -v 4 app/build/outputs/apk/debug/app-debug.apk build-release/aligned.apk > /dev/null
+          else
+            "${BUILD_TOOLS}/zipalign" -p -f -v 4 app/build/outputs/apk/debug/app-debug.apk build-release/aligned.apk > /dev/null
+          fi
+
+          "${BUILD_TOOLS}/apksigner" sign \
+            --ks debug.keystore \
+            --ks-pass pass:android \
+            --ks-key-alias androiddebugkey \
+            --key-pass pass:android \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
+            --out build-release/Hanzi-HSK.apk \
+            build-release/aligned.apk
+
+          "${BUILD_TOOLS}/apksigner" verify --verbose --print-certs build-release/Hanzi-HSK.apk
+          "${BUILD_TOOLS}/zipalign" -c 4 build-release/Hanzi-HSK.apk
+          rm -f build-release/aligned.apk
+
+          cp build-release/Hanzi-HSK.apk apk/Hanzi-HSK.apk
+          cp build-release/Hanzi-HSK.apk "build-release/Hanzi-HSK-v${VERSION_NAME}.apk"
           ls -lh apk/Hanzi-HSK.apk "build-release/Hanzi-HSK-v${VERSION_NAME}.apk"
 
       - name: Upload APK artifact

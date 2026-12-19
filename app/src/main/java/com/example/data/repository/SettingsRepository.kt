@@ -11,7 +11,9 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.data.model.AppSettings
+import com.example.data.model.CustomLibrary
 import com.example.data.model.HskStandard
+import com.example.domain.CustomLibraryCodec
 import com.example.domain.SrsEngine
 import com.example.domain.SrsRating
 import kotlinx.coroutines.flow.Flow
@@ -41,6 +43,7 @@ class SettingsRepository(private val context: Context) {
         val DAILY_REVIEWS_EPOCH_DAY = longPreferencesKey("daily_reviews_epoch_day")
         val STUDY_STREAK_DAYS = intPreferencesKey("study_streak_days")
         val LAST_STUDY_EPOCH_DAY = longPreferencesKey("last_study_epoch_day")
+        val CUSTOM_LIBRARIES_JSON = stringPreferencesKey("custom_libraries_json")
     }
 
     val settingsFlow: Flow<AppSettings> = context.dataStore.data
@@ -93,7 +96,8 @@ class SettingsRepository(private val context: Context) {
             dailyReviewsCount = prefs[Keys.DAILY_REVIEWS_COUNT] ?: 0,
             dailyReviewsEpochDay = prefs[Keys.DAILY_REVIEWS_EPOCH_DAY] ?: 0L,
             studyStreakDays = prefs[Keys.STUDY_STREAK_DAYS] ?: 0,
-            lastStudyEpochDay = prefs[Keys.LAST_STUDY_EPOCH_DAY] ?: 0L
+            lastStudyEpochDay = prefs[Keys.LAST_STUDY_EPOCH_DAY] ?: 0L,
+            customLibraries = CustomLibraryCodec.decodeStorage(prefs[Keys.CUSTOM_LIBRARIES_JSON].orEmpty())
         )
     }
 
@@ -223,6 +227,45 @@ class SettingsRepository(private val context: Context) {
             }
             prefs[Keys.LAST_STUDY_EPOCH_DAY] = todayEpochDay
             prefs[Keys.STUDY_STREAK_DAYS] = nextStreak
+        }
+    }
+
+    suspend fun saveCustomLibrary(library: CustomLibrary) {
+        context.dataStore.edit { prefs ->
+            val current = CustomLibraryCodec.decodeStorage(prefs[Keys.CUSTOM_LIBRARIES_JSON].orEmpty())
+                .toMutableList()
+            val idx = current.indexOfFirst { it.id == library.id }
+            if (idx >= 0) {
+                current[idx] = library
+            } else {
+                current.add(0, library)
+            }
+            prefs[Keys.CUSTOM_LIBRARIES_JSON] = CustomLibraryCodec.encodeStorage(current)
+        }
+    }
+
+    suspend fun deleteCustomLibrary(libraryId: String) {
+        context.dataStore.edit { prefs ->
+            val current = CustomLibraryCodec.decodeStorage(prefs[Keys.CUSTOM_LIBRARIES_JSON].orEmpty())
+            val updated = current.filterNot { it.id == libraryId }
+            prefs[Keys.CUSTOM_LIBRARIES_JSON] = CustomLibraryCodec.encodeStorage(updated)
+        }
+    }
+
+    suspend fun appendCustomLibraries(imported: List<CustomLibrary>) {
+        if (imported.isEmpty()) return
+        context.dataStore.edit { prefs ->
+            val current = CustomLibraryCodec.decodeStorage(prefs[Keys.CUSTOM_LIBRARIES_JSON].orEmpty())
+                .toMutableList()
+            var nextId = CustomLibraryCodec.nextWordId(current)
+            val normalizedImported = imported.map { lib ->
+                val reindexedItems = lib.items.map { item ->
+                    item.copy(id = nextId++)
+                }
+                lib.copy(items = reindexedItems)
+            }
+            current.addAll(0, normalizedImported)
+            prefs[Keys.CUSTOM_LIBRARIES_JSON] = CustomLibraryCodec.encodeStorage(current)
         }
     }
 }

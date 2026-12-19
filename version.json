@@ -1,6 +1,6 @@
 {
-  "versionCode": 8,
-  "versionName": "1.3.5",
-  "downloadUrl": "https://github.com/divendplay123-ui/Hsk/releases/download/v1.3.5/Hanzi-HSK-v1.3.5.apk",
-  "changelog": "Патч 1.3.5: автообновление и ссылки в README всегда скачивают свежий релиз без кэша"
+  "versionCode": 9,
+  "versionName": "1.3.6",
+  "downloadUrl": "https://github.com/divendplay123-ui/Hsk/releases/download/v1.3.6/Hanzi-HSK-v1.3.6.apk",
+  "changelog": "Версия 1.3.6: создание, редактирование, изучение, экспорт и импорт своих списков иероглифов и слов"
 }

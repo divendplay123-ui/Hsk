@@ -56,7 +56,7 @@ object StudyTechniquesEngine {
         roundSize: Int = 8,
         nowMillis: Long = System.currentTimeMillis()
     ): List<RecallChallenge> {
-        if (pool.size < 4) return emptyList()
+        if (pool.isEmpty()) return emptyList()
 
         // Prioritize due & unmastered words, then mix remaining
         val dueOrWeak = pool.filter {

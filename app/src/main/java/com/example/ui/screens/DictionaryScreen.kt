@@ -36,6 +36,10 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -50,12 +54,28 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.model.AppSettings
+import com.example.data.model.CustomLibrary
+import com.example.data.model.CustomLibraryItem
 import com.example.data.model.HanziEntry
 import com.example.data.model.HskLevel
 import com.example.data.model.HskStandard
 import com.example.data.model.HskWordEntry
 import com.example.data.repository.HanziCatalog
+import com.example.domain.CustomLibraryImportResult
+import com.example.ui.components.ConfirmDeleteLibraryDialog
+import com.example.ui.components.CustomLibrariesActionHeader
+import com.example.ui.components.CustomLibrariesEmptyCard
+import com.example.ui.components.CustomLibraryCard
+import com.example.ui.components.CustomLibraryEditorDialog
+import com.example.ui.components.ExportCustomLibraryDialog
 import com.example.ui.components.HskLevelBadge
+import com.example.ui.components.ImportCustomLibraryDialog
+
+private data class ExportDialogPayload(
+    val title: String,
+    val suggestedFileName: String,
+    val libraries: List<CustomLibrary>
+)
 
 @Composable
 fun DictionaryScreen(
@@ -65,8 +85,18 @@ fun DictionaryScreen(
     entries: List<HanziEntry>,
     words: List<HskWordEntry> = emptyList(),
     showWords: Boolean = false,
+    customLibraries: List<CustomLibrary> = emptyList(),
+    showCustomLibraries: Boolean = false,
     onSelectHskStandard: (HskStandard) -> Unit = {},
     onToggleShowWords: (Boolean) -> Unit = {},
+    onToggleShowCustomLibraries: (Boolean) -> Unit = {},
+    onSaveCustomLibrary: (existingId: String?, name: String, items: List<CustomLibraryItem>) -> Unit = { _, _, _ -> },
+    onDeleteCustomLibrary: (String) -> Unit = {},
+    onImportCustomLibraries: (rawText: String, fallbackName: String) -> CustomLibraryImportResult = { _, _ ->
+        CustomLibraryImportResult.Error("Импорт недоступен")
+    },
+    onLookupCatalogSuggestion: (String) -> Pair<String, String>? = { null },
+    onStudyCustomLibrary: (String) -> Unit = {},
     onQueryChange: (String) -> Unit,
     onSelectLevelFilter: (HskLevel?) -> Unit,
     onSelectCharacter: (HanziEntry) -> Unit,
@@ -79,6 +109,29 @@ fun DictionaryScreen(
     val recentEntries = settings.recentCharacters
         .mapNotNull { HanziCatalog.findByCharacter(it, standard) }
         .filter { it.hskLevel in settings.enabledLevels }
+
+    var showEditorDialog by remember { mutableStateOf(false) }
+    var editingLibrary by remember { mutableStateOf<CustomLibrary?>(null) }
+    var showImportDialog by remember { mutableStateOf(false) }
+    var exportPayload by remember { mutableStateOf<ExportDialogPayload?>(null) }
+    var pendingDeleteLibrary by remember { mutableStateOf<CustomLibrary?>(null) }
+    var statusBannerMessage by remember { mutableStateOf<String?>(null) }
+
+    val filteredCustomLibraries = remember(customLibraries, query) {
+        val q = query.trim()
+        if (q.isEmpty()) {
+            customLibraries
+        } else {
+            customLibraries.filter { lib ->
+                lib.name.contains(q, ignoreCase = true) ||
+                    lib.items.any { item ->
+                        item.hanzi.contains(q, ignoreCase = true) ||
+                            item.pinyin.contains(q, ignoreCase = true) ||
+                            item.meaningRu.contains(q, ignoreCase = true)
+                    }
+            }
+        }
+    }
 
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 156.dp),
@@ -156,7 +209,7 @@ fun DictionaryScreen(
             }
         }
 
-        // Standard switcher (HSK 3.0 vs HSK 2.0) + Mode switcher (Иероглифы vs Слова)
+        // Standard switcher (HSK 3.0 vs HSK 2.0) + Mode switcher (Иероглифы vs Слова vs Свои списки)
         item(span = { GridItemSpan(maxLineSpan) }) {
             LazyRow(
                 modifier = Modifier.fillMaxWidth(),
@@ -164,18 +217,32 @@ fun DictionaryScreen(
             ) {
                 item {
                     FilterChip(
-                        selected = !showWords,
-                        onClick = { onToggleShowWords(false) },
+                        selected = !showWords && !showCustomLibraries,
+                        onClick = {
+                            onToggleShowCustomLibraries(false)
+                            onToggleShowWords(false)
+                        },
                         label = { Text("Иероглифы (${entries.size})") },
                         modifier = Modifier.testTag("dict_tab_chars")
                     )
                 }
                 item {
                     FilterChip(
-                        selected = showWords,
-                        onClick = { onToggleShowWords(true) },
+                        selected = showWords && !showCustomLibraries,
+                        onClick = {
+                            onToggleShowCustomLibraries(false)
+                            onToggleShowWords(true)
+                        },
                         label = { Text("Слова ${standard.shortLabel} (${words.size})") },
                         modifier = Modifier.testTag("dict_tab_words")
+                    )
+                }
+                item {
+                    FilterChip(
+                        selected = showCustomLibraries,
+                        onClick = { onToggleShowCustomLibraries(true) },
+                        label = { Text("Свои списки (${customLibraries.size})") },
+                        modifier = Modifier.testTag("dict_tab_custom")
                     )
                 }
                 item {
@@ -207,10 +274,10 @@ fun DictionaryScreen(
                     .testTag("dictionary_search_input"),
                 placeholder = {
                     Text(
-                        if (showWords) {
-                            "Поиск по $totalWordsInStandard словам ${standard.shortLabel}: слово, пиньинь, № или перевод"
-                        } else {
-                            "Поиск (${standard.shortLabel}): иероглиф, пиньинь или перевод"
+                        when {
+                            showCustomLibraries -> "Поиск по своим спискам: название, иероглиф, пиньинь, перевод"
+                            showWords -> "Поиск по $totalWordsInStandard словам ${standard.shortLabel}: слово, пиньинь, № или перевод"
+                            else -> "Поиск (${standard.shortLabel}): иероглиф, пиньинь или перевод"
                         }
                     )
                 },
@@ -229,35 +296,37 @@ fun DictionaryScreen(
             )
         }
 
-        // Active HSK filter chips
-        item(span = { GridItemSpan(maxLineSpan) }) {
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                item {
-                    FilterChip(
-                        selected = selectedLevelFilter == null,
-                        onClick = { onSelectLevelFilter(null) },
-                        label = { Text("Все активные") },
-                        modifier = Modifier.testTag("filter_chip_all")
-                    )
-                }
-                items(settings.enabledLevels.sortedBy { it.number }) { level ->
-                    FilterChip(
-                        selected = selectedLevelFilter == level,
-                        onClick = {
-                            onSelectLevelFilter(if (selectedLevelFilter == level) null else level)
-                        },
-                        label = { Text(level.label) },
-                        modifier = Modifier.testTag("filter_chip_hsk${level.number}")
-                    )
+        // Active HSK filter chips (only for built-in catalog tabs)
+        if (!showCustomLibraries) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    item {
+                        FilterChip(
+                            selected = selectedLevelFilter == null,
+                            onClick = { onSelectLevelFilter(null) },
+                            label = { Text("Все активные") },
+                            modifier = Modifier.testTag("filter_chip_all")
+                        )
+                    }
+                    items(settings.enabledLevels.sortedBy { it.number }) { level ->
+                        FilterChip(
+                            selected = selectedLevelFilter == level,
+                            onClick = {
+                                onSelectLevelFilter(if (selectedLevelFilter == level) null else level)
+                            },
+                            label = { Text(level.label) },
+                            modifier = Modifier.testTag("filter_chip_hsk${level.number}")
+                        )
+                    }
                 }
             }
         }
 
         // Recent characters
-        if (!showWords && recentEntries.isNotEmpty() && query.isBlank()) {
+        if (!showCustomLibraries && !showWords && recentEntries.isNotEmpty() && query.isBlank()) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
@@ -295,55 +364,209 @@ fun DictionaryScreen(
             }
         }
 
-        val isEmpty = if (showWords) words.isEmpty() else entries.isEmpty()
-        if (isEmpty) {
+        if (showCustomLibraries) {
             item(span = { GridItemSpan(maxLineSpan) }) {
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 24.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerLow
-                ) {
-                    Column(
-                        modifier = Modifier.padding(24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.MenuBook,
-                            contentDescription = null,
-                            modifier = Modifier.size(36.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Text(
-                            text = "Ничего не найдено",
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                        Text(
-                            text = "Попробуйте другой запрос или включите уровни HSK 2–4 и ВУЗ в настройках.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                CustomLibrariesActionHeader(
+                    hasLibraries = customLibraries.isNotEmpty(),
+                    statusMessage = statusBannerMessage,
+                    onDismissStatus = { statusBannerMessage = null },
+                    onCreateClick = {
+                        editingLibrary = null
+                        showEditorDialog = true
+                    },
+                    onImportClick = { showImportDialog = true },
+                    onExportAllClick = {
+                        exportPayload = ExportDialogPayload(
+                            title = "Все мои списки",
+                            suggestedFileName = "hanzi-custom-libraries.json",
+                            libraries = customLibraries
                         )
                     }
+                )
+            }
+
+            if (customLibraries.isEmpty()) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    CustomLibrariesEmptyCard(
+                        onCreateClick = {
+                            editingLibrary = null
+                            showEditorDialog = true
+                        },
+                        onImportClick = { showImportDialog = true }
+                    )
+                }
+            } else if (filteredCustomLibraries.isEmpty()) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 20.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerLow
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(24.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.MenuBook,
+                                contentDescription = null,
+                                modifier = Modifier.size(36.dp),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                text = "Списки не найдены",
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                            Text(
+                                text = "Попробуйте изменить поисковый запрос или очистить поле поиска.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            } else {
+                items(
+                    items = filteredCustomLibraries,
+                    key = { "custom_lib_${it.id}" },
+                    span = { GridItemSpan(maxLineSpan) }
+                ) { library ->
+                    CustomLibraryCard(
+                        library = library,
+                        onStudyClick = { onStudyCustomLibrary(library.id) },
+                        onEditClick = {
+                            editingLibrary = library
+                            showEditorDialog = true
+                        },
+                        onExportClick = {
+                            exportPayload = ExportDialogPayload(
+                                title = library.name,
+                                suggestedFileName = sanitizeExportFileName(library.name),
+                                libraries = listOf(library)
+                            )
+                        },
+                        onDeleteClick = { pendingDeleteLibrary = library },
+                        onSelectWord = onSelectWord
+                    )
                 }
             }
-        } else if (showWords) {
-            items(words, key = { "word_${it.number}" }) { word ->
-                DictionaryWordCard(
-                    word = word,
-                    onClick = { onSelectWord(word) }
-                )
-            }
         } else {
-            items(entries, key = { it.character }) { entry ->
-                DictionaryCharacterCard(
-                    entry = entry,
-                    onClick = { onSelectCharacter(entry) }
-                )
+            val isEmpty = if (showWords) words.isEmpty() else entries.isEmpty()
+            if (isEmpty) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 24.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerLow
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(24.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.MenuBook,
+                                contentDescription = null,
+                                modifier = Modifier.size(36.dp),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                text = "Ничего не найдено",
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                            Text(
+                                text = "Попробуйте другой запрос или включите уровни HSK 2–4 и ВУЗ в настройках.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            } else if (showWords) {
+                items(words, key = { "word_${it.number}" }) { word ->
+                    DictionaryWordCard(
+                        word = word,
+                        onClick = { onSelectWord(word) }
+                    )
+                }
+            } else {
+                items(entries, key = { it.character }) { entry ->
+                    DictionaryCharacterCard(
+                        entry = entry,
+                        onClick = { onSelectCharacter(entry) }
+                    )
+                }
             }
         }
     }
+
+    if (showEditorDialog) {
+        CustomLibraryEditorDialog(
+            initialLibrary = editingLibrary,
+            onLookupSuggestion = onLookupCatalogSuggestion,
+            onDismiss = {
+                showEditorDialog = false
+                editingLibrary = null
+            },
+            onSave = { existingId, name, items ->
+                onSaveCustomLibrary(existingId, name, items)
+                statusBannerMessage = if (existingId == null) {
+                    "Список «${name.trim().ifEmpty { "Мой список" }}» создан (${items.size} записей)"
+                } else {
+                    "Список «${name.trim().ifEmpty { "Мой список" }}» обновлён (${items.size} записей)"
+                }
+                showEditorDialog = false
+                editingLibrary = null
+            }
+        )
+    }
+
+    if (showImportDialog) {
+        ImportCustomLibraryDialog(
+            onDismiss = { showImportDialog = false },
+            onImportRaw = onImportCustomLibraries,
+            onImportSuccess = { importedCount, totalItems ->
+                statusBannerMessage = "Импортировано списков: $importedCount ($totalItems записей)"
+                showImportDialog = false
+            }
+        )
+    }
+
+    exportPayload?.let { payload ->
+        ExportCustomLibraryDialog(
+            title = payload.title,
+            suggestedFileName = payload.suggestedFileName,
+            libraries = payload.libraries,
+            onDismiss = { exportPayload = null },
+            onExportFeedback = { msg -> statusBannerMessage = msg }
+        )
+    }
+
+    pendingDeleteLibrary?.let { lib ->
+        ConfirmDeleteLibraryDialog(
+            libraryName = lib.name,
+            onDismiss = { pendingDeleteLibrary = null },
+            onConfirm = {
+                onDeleteCustomLibrary(lib.id)
+                statusBannerMessage = "Список «${lib.name}» удалён"
+                pendingDeleteLibrary = null
+            }
+        )
+    }
+}
+
+private fun sanitizeExportFileName(name: String): String {
+    val slug = name.trim()
+        .lowercase()
+        .replace(Regex("[^a-zа-яё0-9]+"), "-")
+        .trim('-')
+        .take(36)
+        .ifEmpty { "list" }
+    return "hanzi-$slug.json"
 }
 
 @Composable

@@ -5,6 +5,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.BuildConfig
 import com.example.data.model.AppSettings
+import com.example.data.model.CustomLibrary
+import com.example.data.model.CustomLibraryItem
 import com.example.data.model.HanziEntry
 import com.example.data.model.HskLevel
 import com.example.data.model.HskStandard
@@ -15,6 +17,8 @@ import com.example.data.repository.HanziCatalog
 import com.example.data.repository.SettingsRepository
 import com.example.domain.AppUpdateChecker
 import com.example.domain.AppUpdateUiState
+import com.example.domain.CustomLibraryCodec
+import com.example.domain.CustomLibraryImportResult
 import com.example.domain.DrawnStroke
 import com.example.domain.MakeMeAHanziRepository
 import com.example.domain.RecallChallenge
@@ -25,6 +29,7 @@ import com.example.domain.StrokeRecognizer
 import com.example.domain.StudyTechniquesEngine
 import com.example.domain.UpdateCheckResult
 import com.example.ui.components.AndroidGlyphRasterizer
+import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -93,17 +98,25 @@ class HanziViewModel(application: Application) : AndroidViewModel(application) {
     private val _isFlashcardFlipped = MutableStateFlow(false)
     val isFlashcardFlipped: StateFlow<Boolean> = _isFlashcardFlipped.asStateFlow()
 
+    private val _activeStudyCustomLibraryId = MutableStateFlow<String?>(null)
+    val activeStudyCustomLibraryId: StateFlow<String?> = _activeStudyCustomLibraryId.asStateFlow()
+
     val studyDeck: StateFlow<List<HskWordEntry>> = combine(
         settings,
+        _activeStudyCustomLibraryId,
         _onlyUnmastered,
         _flashcardDeckMode,
         _flashcardShuffleSeed,
         _flashcardSessionNumbers
-    ) { currentSettings, unmasteredOnly, deckMode, seed, sessionNums ->
-        val pool = HanziCatalog.wordsForLevels(
-            currentSettings.enabledLevels,
-            currentSettings.hskStandard
-        )
+    ) { args ->
+        val currentSettings = args[0] as AppSettings
+        val customLibId = args[1] as String?
+        val unmasteredOnly = args[2] as Boolean
+        val deckMode = args[3] as FlashcardDeckMode
+        val seed = args[4] as Int
+        @Suppress("UNCHECKED_CAST")
+        val sessionNums = args[5] as List<Int>
+        val pool = resolveBaseWordPool(currentSettings, customLibId)
         val byNum = pool.associateBy { it.number }
         val resolvedFromSession = sessionNums.mapNotNull { byNum[it] }
         if (resolvedFromSession.isNotEmpty()) {
@@ -157,39 +170,47 @@ class HanziViewModel(application: Application) : AndroidViewModel(application) {
         }
         checkForUpdates(silent = true)
         viewModelScope.launch {
-            var lastStandard: HskStandard? = null
-            var lastLevels: Set<HskLevel>? = null
+            var lastPoolSignature: Any? = null
             combine(
-                settings.map { it.hskStandard to it.enabledLevels }.distinctUntilChanged(),
+                settings.map { Triple(it.hskStandard, it.enabledLevels, it.customLibraries) }.distinctUntilChanged(),
+                _activeStudyCustomLibraryId,
                 _flashcardDeckMode,
                 _onlyUnmastered,
                 _flashcardShuffleSeed
-            ) { (standard, enabledLevels), deckMode, unmasteredOnly, seed ->
-                listOf(standard, enabledLevels, deckMode, unmasteredOnly, seed)
+            ) { triple, customLibId, deckMode, unmasteredOnly, seed ->
+                listOf(triple.first, triple.second, triple.third, customLibId, deckMode, unmasteredOnly, seed)
             }.collect { tuple ->
-                @Suppress("UNCHECKED_CAST")
                 val standard = tuple[0] as HskStandard
                 @Suppress("UNCHECKED_CAST")
                 val enabledLevels = tuple[1] as Set<HskLevel>
-                val deckMode = tuple[2] as FlashcardDeckMode
-                val unmasteredOnly = tuple[3] as Boolean
-                val seed = tuple[4] as Int
+                @Suppress("UNCHECKED_CAST")
+                val customLibs = tuple[2] as List<CustomLibrary>
+                val customLibId = tuple[3] as String?
+                val deckMode = tuple[4] as FlashcardDeckMode
+                val unmasteredOnly = tuple[5] as Boolean
+                val seed = tuple[6] as Int
 
                 val currentSettings = settings.value
-                val poolAll = HanziCatalog.wordsForLevels(enabledLevels, standard)
+                val activeCustomLib = customLibId?.let { id ->
+                    customLibs.firstOrNull { it.id == id && it.items.isNotEmpty() }
+                }
+                if (customLibId != null && activeCustomLib == null) {
+                    _activeStudyCustomLibraryId.value = null
+                }
+                val poolAll = resolveBaseWordPool(currentSettings, activeCustomLib?.id)
                 val built = buildStudyDeckFor(poolAll, currentSettings, unmasteredOnly, deckMode, seed)
                 _flashcardSessionNumbers.value = built.map { it.number }
                 _flashcardIndex.value = 0
                 _isFlashcardFlipped.value = false
 
-                val standardChanged = lastStandard != null && lastStandard != standard
-                val levelsChanged = lastLevels != null && lastLevels != enabledLevels
-                lastStandard = standard
-                lastLevels = enabledLevels
+                val currentSignature = Triple(standard, enabledLevels, activeCustomLib)
+                val poolSourceChanged = lastPoolSignature != null && lastPoolSignature != currentSignature
+                lastPoolSignature = currentSignature
 
-                if (standardChanged || levelsChanged) {
-                    val pool = getActiveWordStudyPool(enabledLevels, standard)
-                    _quizState.value = buildQuizState(pool)
+                val fallbackPool = HanziCatalog.wordsForLevels(enabledLevels, standard)
+                if (poolSourceChanged) {
+                    val pool = getActiveWordStudyPool(enabledLevels, standard, activeCustomLib?.id)
+                    _quizState.value = buildQuizState(pool, fallbackPool)
                     _recallState.value = buildRecallState(pool, currentSettings.activeSrsRecords)
                     _matchState.value = buildMatchState(pool, currentSettings.activeSrsRecords)
                     _writePracticeState.value = buildWritePracticeState(
@@ -198,34 +219,29 @@ class HanziViewModel(application: Application) : AndroidViewModel(application) {
                         completedCount = _writePracticeState.value.completedCount
                     )
                 } else {
+                    val pool = getActiveWordStudyPool(enabledLevels, standard, activeCustomLib?.id)
                     val currentQuiz = _quizState.value
                     val isQuizIdle = currentQuiz.currentIndex == 0 &&
                         currentQuiz.selectedOptionNumber == null &&
                         !currentQuiz.isRoundFinished
                     if (isQuizIdle || currentQuiz.questions.isEmpty()) {
-                        _quizState.value = buildQuizState(getActiveWordStudyPool(enabledLevels, standard))
+                        _quizState.value = buildQuizState(pool, fallbackPool)
                     }
                     val currentRecall = _recallState.value
                     if (currentRecall.challenges.isEmpty()) {
-                        _recallState.value = buildRecallState(
-                            getActiveWordStudyPool(enabledLevels, standard),
-                            currentSettings.activeSrsRecords
-                        )
+                        _recallState.value = buildRecallState(pool, currentSettings.activeSrsRecords)
                     }
                     val currentMatch = _matchState.value
                     if (currentMatch.pairs.isEmpty()) {
-                        _matchState.value = buildMatchState(
-                            getActiveWordStudyPool(enabledLevels, standard),
-                            currentSettings.activeSrsRecords
-                        )
+                        _matchState.value = buildMatchState(pool, currentSettings.activeSrsRecords)
                     }
                     val writeState = _writePracticeState.value
                     val currentWord = writeState.targetWord
+                    val wordStillInPool = currentWord != null && pool.any { it.number == currentWord.number }
                     if (writeState.strokes.isEmpty() &&
                         writeState.checkResult == null &&
-                        (currentWord == null || currentWord.hskLevel !in enabledLevels)
+                        !wordStillInPool
                     ) {
-                        val pool = getActiveWordStudyPool(enabledLevels, standard)
                         _writePracticeState.value = buildWritePracticeState(
                             word = pool.randomOrNull(),
                             standard = standard
@@ -474,9 +490,91 @@ class HanziViewModel(application: Application) : AndroidViewModel(application) {
         _isFlashcardFlipped.value = false
     }
 
+    fun selectStudyCustomLibrary(libraryId: String?) {
+        _activeStudyCustomLibraryId.value = libraryId
+        _flashcardIndex.value = 0
+        _isFlashcardFlipped.value = false
+    }
+
+    fun saveCustomLibrary(
+        existingLibraryId: String?,
+        name: String,
+        items: List<CustomLibraryItem>
+    ) {
+        val cleanName = name.trim().ifEmpty { "Мой список" }
+        val existingLibraries = settings.value.customLibraries
+        val existingLib = existingLibraryId?.let { id -> existingLibraries.firstOrNull { it.id == id } }
+        var nextId = CustomLibraryCodec.nextWordId(existingLibraries)
+        val normalizedItems = items.mapNotNull { item ->
+            val h = item.hanzi.trim()
+            if (h.isEmpty()) {
+                null
+            } else {
+                val validId = if (item.id >= CustomLibraryCodec.CUSTOM_WORD_ID_START) item.id else nextId++
+                CustomLibraryItem(
+                    id = validId,
+                    hanzi = h,
+                    pinyin = item.pinyin.trim(),
+                    meaningRu = item.meaningRu.trim()
+                )
+            }
+        }
+        val library = CustomLibrary(
+            id = existingLib?.id ?: UUID.randomUUID().toString(),
+            name = cleanName,
+            items = normalizedItems,
+            createdAtMs = existingLib?.createdAtMs ?: System.currentTimeMillis()
+        )
+        viewModelScope.launch {
+            settingsRepository.saveCustomLibrary(library)
+        }
+    }
+
+    fun deleteCustomLibrary(libraryId: String) {
+        if (_activeStudyCustomLibraryId.value == libraryId) {
+            _activeStudyCustomLibraryId.value = null
+        }
+        viewModelScope.launch {
+            settingsRepository.deleteCustomLibrary(libraryId)
+        }
+    }
+
+    fun importCustomLibraries(rawText: String, fallbackName: String = "Импортированный список"): CustomLibraryImportResult {
+        val existing = settings.value.customLibraries
+        val startId = CustomLibraryCodec.nextWordId(existing)
+        val result = CustomLibraryCodec.parseImport(
+            rawText = rawText,
+            fallbackName = fallbackName,
+            startingWordId = startId
+        )
+        if (result is CustomLibraryImportResult.Success) {
+            viewModelScope.launch {
+                settingsRepository.appendCustomLibraries(result.libraries)
+            }
+        }
+        return result
+    }
+
+    fun lookupCatalogSuggestion(hanziInput: String): Pair<String, String>? {
+        val trimmed = hanziInput.trim()
+        if (trimmed.isEmpty()) return null
+        val standard = settings.value.hskStandard
+        val word = HanziCatalog.findWordByHanzi(trimmed, standard)
+        if (word != null) {
+            return word.pinyin to word.meaningRu
+        }
+        if (trimmed.length == 1) {
+            val charEntry = HanziCatalog.findByCharacter(trimmed, standard)
+            if (charEntry != null) {
+                return charEntry.pinyin to charEntry.meaningRu
+            }
+        }
+        return null
+    }
+
     fun refreshSrsSession() {
         val currentSettings = settings.value
-        val pool = HanziCatalog.wordsForLevels(currentSettings.enabledLevels, currentSettings.hskStandard)
+        val pool = resolveBaseWordPool(currentSettings, _activeStudyCustomLibraryId.value)
         val built = buildStudyDeckFor(
             pool = pool,
             currentSettings = currentSettings,
@@ -692,8 +790,10 @@ class HanziViewModel(application: Application) : AndroidViewModel(application) {
     // ==================== Quiz ====================
 
     fun startNewQuizRound() {
+        val currentSettings = settings.value
         val pool = getActiveWordStudyPool()
-        _quizState.value = buildQuizState(pool)
+        val fallbackPool = HanziCatalog.wordsForLevels(currentSettings.enabledLevels, currentSettings.hskStandard)
+        _quizState.value = buildQuizState(pool, fallbackPool)
     }
 
     fun answerQuiz(optionNumber: Int) {
@@ -856,12 +956,28 @@ class HanziViewModel(application: Application) : AndroidViewModel(application) {
         )
     }
 
+    private fun resolveBaseWordPool(
+        currentSettings: AppSettings,
+        customLibraryId: String? = _activeStudyCustomLibraryId.value
+    ): List<HskWordEntry> {
+        val customLib = customLibraryId?.let { id ->
+            currentSettings.customLibraries.firstOrNull { it.id == id && it.items.isNotEmpty() }
+        }
+        return customLib?.toWordEntries()
+            ?: HanziCatalog.wordsForLevels(currentSettings.enabledLevels, currentSettings.hskStandard)
+    }
+
     private fun getActiveWordStudyPool(
         enabledLevels: Set<HskLevel> = settings.value.enabledLevels,
-        standard: HskStandard = settings.value.hskStandard
+        standard: HskStandard = settings.value.hskStandard,
+        customLibraryId: String? = _activeStudyCustomLibraryId.value
     ): List<HskWordEntry> {
         val currentSettings = settings.value
-        val allEnabled = HanziCatalog.wordsForLevels(enabledLevels, standard)
+        val customLib = customLibraryId?.let { id ->
+            currentSettings.customLibraries.firstOrNull { it.id == id && it.items.isNotEmpty() }
+        }
+        val allEnabled = customLib?.toWordEntries()
+            ?: HanziCatalog.wordsForLevels(enabledLevels, standard)
         val masteredSet = if (standard == HskStandard.HSK_2_0) {
             currentSettings.masteredWordsHsk20
         } else {
@@ -890,18 +1006,23 @@ class HanziViewModel(application: Application) : AndroidViewModel(application) {
         )
     }
 
-    private fun buildQuizState(pool: List<HskWordEntry>): QuizUiState {
-        if (pool.size < 4) return QuizUiState()
+    private fun buildQuizState(
+        pool: List<HskWordEntry>,
+        fallbackDistractorPool: List<HskWordEntry> = pool
+    ): QuizUiState {
+        if (pool.isEmpty()) return QuizUiState()
+        val distractorSource = if (pool.size >= 4) pool else (pool + fallbackDistractorPool).distinctBy { it.number }
+        if (distractorSource.size < 4) return QuizUiState()
         val targets = pool.shuffled().take(QUIZ_ROUND_SIZE)
         val questions = targets.mapIndexed { idx, target ->
-            val distractors = pool
+            val distractors = distractorSource
                 .filter { it.hanzi != target.hanzi && it.meaningRu != target.meaningRu }
                 .shuffled()
                 .distinctBy { it.hanzi }
                 .take(3)
                 .let { picked ->
                     if (picked.size == 3) picked
-                    else (picked + pool.filter { it.number != target.number && it !in picked }.shuffled().take(3 - picked.size))
+                    else (picked + distractorSource.filter { it.number != target.number && it !in picked }.shuffled().take(3 - picked.size))
                 }
             val options = (listOf(target) + distractors).shuffled()
             val type = if (idx % 2 == 0) {

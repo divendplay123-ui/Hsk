@@ -30,6 +30,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -84,8 +87,10 @@ fun MainScreen(
     val dictionaryEntries by viewModel.dictionaryEntries.collectAsStateWithLifecycle()
     val dictionaryWords by viewModel.dictionaryWords.collectAsStateWithLifecycle()
     val dictionaryShowWords by viewModel.dictionaryShowWords.collectAsStateWithLifecycle()
+    var dictionaryShowCustomLibraries by rememberSaveable { mutableStateOf(false) }
 
     val studyMode by viewModel.studyMode.collectAsStateWithLifecycle()
+    val activeStudyCustomLibraryId by viewModel.activeStudyCustomLibraryId.collectAsStateWithLifecycle()
     val onlyUnmastered by viewModel.onlyUnmastered.collectAsStateWithLifecycle()
     val flashcardDeckMode by viewModel.flashcardDeckMode.collectAsStateWithLifecycle()
     val flashcardDirection by viewModel.flashcardDirection.collectAsStateWithLifecycle()
@@ -235,11 +240,13 @@ fun MainScreen(
                             studyDeck = studyDeck,
                             flashcardIndex = flashcardIndex,
                             isFlashcardFlipped = isFlashcardFlipped,
+                            activeCustomLibraryId = activeStudyCustomLibraryId,
                             recallState = recallState,
                             matchState = matchState,
                             quizState = quizState,
                             writePracticeState = writePracticeState,
                             onSelectHskStandard = viewModel::setHskStandard,
+                            onSelectCustomLibrary = viewModel::selectStudyCustomLibrary,
                             onSelectStudyMode = viewModel::setStudyMode,
                             onToggleOnlyUnmastered = viewModel::toggleOnlyUnmastered,
                             onSelectDeckMode = viewModel::setFlashcardDeckMode,
@@ -283,8 +290,19 @@ fun MainScreen(
                             entries = dictionaryEntries,
                             words = dictionaryWords,
                             showWords = dictionaryShowWords,
+                            customLibraries = settings.customLibraries,
+                            showCustomLibraries = dictionaryShowCustomLibraries,
                             onSelectHskStandard = viewModel::setHskStandard,
                             onToggleShowWords = viewModel::setDictionaryShowWords,
+                            onToggleShowCustomLibraries = { dictionaryShowCustomLibraries = it },
+                            onSaveCustomLibrary = viewModel::saveCustomLibrary,
+                            onDeleteCustomLibrary = viewModel::deleteCustomLibrary,
+                            onImportCustomLibraries = viewModel::importCustomLibraries,
+                            onLookupCatalogSuggestion = viewModel::lookupCatalogSuggestion,
+                            onStudyCustomLibrary = { libId ->
+                                viewModel.selectStudyCustomLibrary(libId)
+                                navigateTo(AppDestination.STUDY.route)
+                            },
                             onQueryChange = viewModel::updateDictionaryQuery,
                             onSelectLevelFilter = viewModel::selectDictionaryLevelFilter,
                             onSelectCharacter = viewModel::openCharacterDetail,

@@ -16,3 +16,12 @@
 local.properties
 .env
 debug.keystore
+/build-release/
+
+# AI Studio internal files, prompts, logs, and chat attachments
+/.aistudio/
+.aistudio/
+/public/
+public/assets/aistudio/
+/metadata.json
+

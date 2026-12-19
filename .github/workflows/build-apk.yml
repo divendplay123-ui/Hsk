@@ -142,6 +142,7 @@ jobs:
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -rf --ignore-unmatch public .aistudio metadata.json
           git add -f apk/Hanzi-HSK.apk version.json
           if git diff --cached --quiet; then
             echo "No changes to commit"

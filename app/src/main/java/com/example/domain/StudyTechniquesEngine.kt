@@ -56,7 +56,7 @@ object StudyTechniquesEngine {
         roundSize: Int = 8,
         nowMillis: Long = System.currentTimeMillis()
     ): List<RecallChallenge> {
-        if (pool.isEmpty()) return emptyList()
+        if (pool.size < 4) return emptyList()
 
         // Prioritize due & unmastered words, then mix remaining
         val dueOrWeak = pool.filter {
@@ -150,27 +150,6 @@ object StudyTechniquesEngine {
             val neutral = pinyin.substring(0, idx) + group[0] + pinyin.substring(idx + 1)
             if (neutral != pinyin) {
                 variants.add(neutral)
-            }
-        }
-
-        // Neutral-tone words (e.g. "ba", "ma", "de") or untoned custom entries:
-        // generate tones 1..4 on the primary vowel so learners distinguish neutral vs toned forms.
-        if (variants.size < 3) {
-            val untonedVowels = pinyin.indices.mapNotNull { idx ->
-                val entry = charToToneGroup[pinyin[idx]]
-                if (entry != null && entry.second == 0) idx to entry.first else null
-            }
-            val preferredIdx = untonedVowels.firstOrNull { pinyin[it.first] == 'a' }
-                ?: untonedVowels.firstOrNull { pinyin[it.first] == 'o' || pinyin[it.first] == 'e' }
-                ?: untonedVowels.lastOrNull()
-            if (preferredIdx != null) {
-                val (idx, group) = preferredIdx
-                for (altTone in 1..4) {
-                    val mutated = pinyin.substring(0, idx) + group[altTone] + pinyin.substring(idx + 1)
-                    if (mutated != pinyin) {
-                        variants.add(mutated)
-                    }
-                }
             }
         }
         return variants.toList()

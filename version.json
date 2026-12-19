@@ -1,6 +1,6 @@
 {
-  "versionCode": 10,
-  "versionName": "1.3.7",
-  "downloadUrl": "https://github.com/divendplay123-ui/Hsk/releases/download/v1.3.7/Hanzi-HSK-v1.3.7.apk",
-  "changelog": "Патч 1.3.7: исправлена подпись (V1+V2+V3), выравнивание и проверка APK при установке на Android"
+  "versionCode": 8,
+  "versionName": "1.3.5",
+  "downloadUrl": "https://github.com/divendplay123-ui/Hsk/releases/download/v1.3.5/Hanzi-HSK-v1.3.5.apk",
+  "changelog": "Патч 1.3.5: автообновление и ссылки в README всегда скачивают свежий релиз без кэша"
 }

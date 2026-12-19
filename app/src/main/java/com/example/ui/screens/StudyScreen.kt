@@ -75,7 +75,6 @@ import com.example.data.model.HanziEntry
 import com.example.data.model.HskStandard
 import com.example.data.model.HskWordEntry
 import com.example.data.repository.HanziCatalog
-import com.example.domain.CustomLibraryCodec
 import com.example.domain.SrsCardState
 import com.example.domain.SrsEngine
 import com.example.domain.SrsRating
@@ -108,13 +107,11 @@ fun StudyScreen(
     studyDeck: List<HskWordEntry>,
     flashcardIndex: Int,
     isFlashcardFlipped: Boolean,
-    activeCustomLibraryId: String? = null,
     recallState: ActiveRecallUiState = ActiveRecallUiState(),
     matchState: MatchRoundUiState = MatchRoundUiState(),
     quizState: QuizUiState,
     writePracticeState: WritePracticeState,
     onSelectHskStandard: (HskStandard) -> Unit = {},
-    onSelectCustomLibrary: (String?) -> Unit = {},
     onSelectStudyMode: (StudyMode) -> Unit,
     onToggleOnlyUnmastered: (Boolean) -> Unit,
     onSelectDeckMode: (FlashcardDeckMode) -> Unit = {},
@@ -152,10 +149,7 @@ fun StudyScreen(
     val standard = settings.hskStandard
     val activeMastered = settings.activeMasteredWords
     val activeSrs = settings.activeSrsRecords
-    val nonEmptyCustomLibraries = settings.customLibraries.filter { it.items.isNotEmpty() }
-    val activeCustomLibrary = nonEmptyCustomLibraries.firstOrNull { it.id == activeCustomLibraryId }
-    val activeWordPool = activeCustomLibrary?.toWordEntries()
-        ?: HanziCatalog.wordsForLevels(settings.enabledLevels, standard)
+    val activeWordPool = HanziCatalog.wordsForLevels(settings.enabledLevels, standard)
     val nowMillis = System.currentTimeMillis()
     val dueCount = activeWordPool.count { SrsEngine.isDue(activeSrs[it.number], nowMillis) }
     val consolidatedCount = activeWordPool.count { SrsEngine.isMasteredLongTerm(activeSrs[it.number]) }
@@ -182,7 +176,6 @@ fun StudyScreen(
         ) {
             StudyProgressCard(
                 settings = settings,
-                activeCustomLibraryName = activeCustomLibrary?.name,
                 masteredCount = masteredInActive,
                 totalCount = totalInActive,
                 dueCount = dueCount,
@@ -194,30 +187,6 @@ fun StudyScreen(
                 onToggleOnlyUnmastered = onToggleOnlyUnmastered,
                 onOpenGuide = { showTechniquesGuide = true }
             )
-
-            if (nonEmptyCustomLibraries.isNotEmpty()) {
-                LazyRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    item {
-                        FilterChip(
-                            selected = activeCustomLibrary == null,
-                            onClick = { onSelectCustomLibrary(null) },
-                            label = { Text("HSK / ВУЗ") },
-                            modifier = Modifier.testTag("study_source_catalog")
-                        )
-                    }
-                    items(nonEmptyCustomLibraries, key = { it.id }) { lib ->
-                        FilterChip(
-                            selected = activeCustomLibrary?.id == lib.id,
-                            onClick = { onSelectCustomLibrary(lib.id) },
-                            label = { Text("${lib.name} (${lib.items.size})") },
-                            modifier = Modifier.testTag("study_source_custom_${lib.id}")
-                        )
-                    }
-                }
-            }
 
             StudyModeBar(
                 selectedMode = studyMode,
@@ -309,7 +278,6 @@ fun StudyScreen(
 @Composable
 private fun StudyProgressCard(
     settings: AppSettings,
-    activeCustomLibraryName: String? = null,
     masteredCount: Int,
     totalCount: Int,
     dueCount: Int,
@@ -341,11 +309,7 @@ private fun StudyProgressCard(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = if (activeCustomLibraryName != null) {
-                            "Свой список · $activeCustomLibraryName"
-                        } else {
-                            "Заучивание · ${settings.hskStandard.shortLabel} · $levelsLabel"
-                        },
+                        text = "Заучивание · ${settings.hskStandard.shortLabel} · $levelsLabel",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         maxLines = 2,
@@ -711,22 +675,9 @@ private fun FlashcardsSection(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        val isCustomWord = word.number >= CustomLibraryCodec.CUSTOM_WORD_ID_START
-                        if (isCustomWord) {
-                            MetricPill(
-                                text = "Свой список",
-                                bg = IndigoSoft,
-                                fg = IndigoInk
-                            )
-                        } else {
-                            HskLevelBadge(level = word.hskLevel)
-                        }
+                        HskLevelBadge(level = word.hskLevel)
                         Text(
-                            text = when {
-                                isCustomWord -> "Карточка #${safeIndex + 1}"
-                                word.pos.isNotBlank() -> "№${word.number} · ${word.pos}"
-                                else -> "№${word.number}"
-                            },
+                            text = if (word.pos.isNotBlank()) "№${word.number} · ${word.pos}" else "№${word.number}",
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -812,22 +763,9 @@ private fun FlashcardsSection(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        val isCustomWord = word.number >= CustomLibraryCodec.CUSTOM_WORD_ID_START
-                        if (isCustomWord) {
-                            MetricPill(
-                                text = "Свой список",
-                                bg = IndigoSoft,
-                                fg = IndigoInk
-                            )
-                        } else {
-                            HskLevelBadge(level = word.hskLevel)
-                        }
+                        HskLevelBadge(level = word.hskLevel)
                         Text(
-                            text = when {
-                                isCustomWord -> "Карточка #${safeIndex + 1}"
-                                word.pos.isNotBlank() -> "№${word.number} · ${word.pos}"
-                                else -> "№${word.number}"
-                            },
+                            text = if (word.pos.isNotBlank()) "№${word.number} · ${word.pos}" else "№${word.number}",
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

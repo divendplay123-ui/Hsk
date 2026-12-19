@@ -113,8 +113,7 @@ data class AppSettings(
     val dailyReviewsCount: Int = 0,
     val dailyReviewsEpochDay: Long = 0L,
     val studyStreakDays: Int = 0,
-    val lastStudyEpochDay: Long = 0L,
-    val customLibraries: List<CustomLibrary> = emptyList()
+    val lastStudyEpochDay: Long = 0L
 ) {
     val enabledLevels: Set<HskLevel>
         get() = buildSet {
